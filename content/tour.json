@@ -3,9 +3,19 @@
   "title": "Virtual Tour",
   "subtitle": "USS Enterprise (NCC-1701-D)",
   "ctas": [
-    { "label": "Request info", "url": "https://futureknight.apply.ucf.edu/register/InformationRequestForm" },
-    { "label": "Visit", "url": "https://www.ucf.edu/admissions/undergraduate/visit/" },
-    { "label": "Apply", "url": "https://www.ucf.edu/admissions/undergraduate/apply/", "primary": true }
+    {
+      "label": "Request info",
+      "url": "https://futureknight.apply.ucf.edu/register/InformationRequestForm"
+    },
+    {
+      "label": "Visit",
+      "url": "https://www.ucf.edu/admissions/undergraduate/visit/"
+    },
+    {
+      "label": "Apply",
+      "url": "https://www.ucf.edu/admissions/undergraduate/apply/",
+      "primary": true
+    }
   ],
   "locations": [
     {
@@ -24,19 +34,19 @@
           "id": "command-area",
           "title": "Command area",
           "panorama": "panoramas/bridge-command.jpg",
-          "alt": "A circular room with a large starfield viewscreen ahead, labeled conn and ops consoles beneath it, a red tactical rail behind, and doors to the turbolift and ready room on either side."
+          "alt": "The bridge seen from behind the tactical rail: the curved wooden rail and its consoles in front, the captain's chair and the conn and ops stations beyond it, and the main viewscreen full of stars ahead, under a ribbed, softly lit ceiling. Science and engineering consoles line the walls to either side."
         },
         {
           "id": "ready-room",
           "title": "Captain's ready room",
           "panorama": "panoramas/bridge-ready-room.jpg",
-          "alt": "A wood-toned office with a wide window onto the stars behind a desk, an aquarium with three fish on the right, a bookshelf on the left, and a door back to the bridge."
+          "alt": "A rose-toned office with a curved black desk and white chairs in the center, a narrow starfield window behind the desk, an aquarium on a pedestal to its left, a gold starship model on a stand, and a couch under a framed painting of the ship to the right."
         },
         {
           "id": "observation-lounge",
           "title": "Observation lounge",
           "panorama": "panoramas/bridge-observation-lounge.jpg",
-          "alt": "A conference room with a long table in front of slanted windows onto the stars, a wall of ship models on the right and a briefing display on the left."
+          "alt": "A long conference table with mauve chairs in front of a row of tall arched windows onto the stars, with wall displays at each end and a curved bulkhead with doors behind you."
         }
       ]
     },
@@ -56,13 +66,13 @@
           "id": "bar",
           "title": "The bar",
           "panorama": "panoramas/ten-forward-bar.jpg",
-          "alt": "A long bar with colorful bottles on a shelf under a Ten Forward sign, with wide windows onto the stars to the left and right and round tables on the floor."
+          "alt": "The lounge seen across rows of low tables and black chairs, with the curved bar and its stools straight ahead and sloping windows onto the stars along both sides of the room."
         },
         {
           "id": "windows",
           "title": "Forward windows",
           "panorama": "panoramas/ten-forward-windows.jpg",
-          "alt": "A wall of slanted windows onto a field of stars, with the bar visible behind you and the corridor door to the side."
+          "alt": "Two tall, sloping windows onto a field of stars, with tables and chairs in front of them and the bar visible across the room behind you."
         }
       ]
     },
@@ -71,7 +81,7 @@
       "title": "Main Engineering",
       "description": [
         "The heart of the ship's power, in the engineering hull. The warp core rises through the room from floor to ceiling, pulsing blue as it powers the ship's faster-than-light drive.",
-        "The master systems display shows a cutaway of the whole ship, and access hatches lead into the Jefferies tubes — the crawlways engineers use to reach systems all over the ship."
+        "The master systems display shows a lit cutaway of the whole ship, so engineers can see every system at a glance."
       ],
       "video": null,
       "stops": [
@@ -79,13 +89,13 @@
           "id": "warp-core",
           "title": "Warp core",
           "panorama": "panoramas/engineering-warp-core.jpg",
-          "alt": "A tall column of glowing blue segments rising from floor to ceiling, with a large ship schematic display on the right and a hatch to the Jefferies tube on the left."
+          "alt": "A tall column of glowing blue segments rising through the room, wrapped in red-lit conduits, with consoles and a second-level walkway around it."
         },
         {
-          "id": "jefferies-tube",
-          "title": "Jefferies tube",
-          "panorama": "panoramas/engineering-jefferies-tube.jpg",
-          "alt": "A narrow amber crawlway with ladder rungs along the walls and round hatches ahead and behind, labeled Junction 25 and Engineering."
+          "id": "master-systems-display",
+          "title": "Master systems display",
+          "panorama": "panoramas/engineering-master-systems-display.jpg",
+          "alt": "A large wall display showing a lit cutaway of the whole ship above a row of consoles, with doors and more displays to either side and the warp core visible at the far end of the room."
         }
       ]
     },
@@ -102,7 +112,7 @@
           "id": "holodeck-3",
           "title": "Holodeck 3",
           "panorama": "panoramas/holodeck-3.jpg",
-          "alt": "A black room with a glowing yellow grid on every wall, the floor and the ceiling, and a control arch behind you showing no program running."
+          "alt": "A black room with a glowing yellow grid on every wall, the floor and the ceiling."
         }
       ]
     },
@@ -118,7 +128,7 @@
           "id": "transporter-room-3",
           "title": "Transporter Room 3",
           "panorama": "panoramas/transporter-room-3.jpg",
-          "alt": "A raised transporter platform with six glowing circular pads ahead, matching lights in the ceiling, a control console behind you and a corridor door to the right."
+          "alt": "A raised transporter platform with glowing pads under a ring of ceiling lights, a control console in front of it, and green paneled walls with a large system display to the right."
         }
       ]
     }

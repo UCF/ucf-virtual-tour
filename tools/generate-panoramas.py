@@ -267,27 +267,10 @@ def engineering_core():
     return f, r, b, l, up, down
 
 
-def jefferies_tube():
-    wall = "#6B4F2A"
-    faces = []
-    for name in ("front", "right", "back", "left"):
-        img, d = face(wall)
-        if name in ("front", "back"):
-            d.ellipse((268, 268, FACE - 268, FACE - 268), fill="#14110D")
-            d.ellipse((268, 268, FACE - 268, FACE - 268), outline=GOLD, width=22)
-            label(d, (FACE // 2, FACE // 2), "JUNCTION 25" if name == "front" else "ENGINEERING", 64, GOLD)
-        else:
-            for y in range(160, FACE, 180):
-                d.rectangle((200, y, FACE - 200, y + 26), fill="#A88B5E")
-            for x in (360, 1176):
-                lcars_band(d, 700, [PEACH, LILAC], h=60, x0=x - 120, x1=x + 120)
-        faces.append(img)
-    up, d = face(wall)
-    d.rectangle((640, 0, 896, FACE), fill="#F2E2B8")
-    down, d = face("#4A3820")
-    for y in range(80, FACE, 140):
-        d.rectangle((0, y, FACE, y + 30), fill="#5E4828")
-    return (*faces, up, down)
+def engineering_display():
+    f, r, b, l, up, down = engineering_core()
+    # Same room, turned right to face the master systems display.
+    return r, b, l, f, up.rotate(90), down.rotate(90)
 
 
 def holodeck():
@@ -348,7 +331,7 @@ ROOMS = {
     "ten-forward-bar": ten_forward_bar,
     "ten-forward-windows": ten_forward_windows,
     "engineering-warp-core": engineering_core,
-    "engineering-jefferies-tube": jefferies_tube,
+    "engineering-master-systems-display": engineering_display,
     "holodeck-3": holodeck,
     "transporter-room-3": transporter_room,
 }
