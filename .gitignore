@@ -1,6 +1,4 @@
 node_modules/
 dist/
-.venv/
 .deploy-local.json
 .DS_Store
-__pycache__/

@@ -6,7 +6,6 @@
     "build": "node scripts/validate.mjs && node scripts/build.mjs",
     "dev": "node scripts/build.mjs --serve",
     "validate": "node scripts/validate.mjs",
-    "panoramas": ".venv/bin/python tools/generate-panoramas.py",
     "deploy:local": "npm run build && node scripts/deploy-local.mjs"
   },
   "license": "UNLICENSED",

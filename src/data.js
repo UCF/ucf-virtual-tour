@@ -2,7 +2,8 @@
  * Validates tour.json and turns it into the shape the app renders from.
  * Runs in the browser and in Node (scripts/validate.mjs), so it has no DOM dependencies.
  *
- * Schema (version 1):
+ * Schema (version 1). The full reference, with limits and examples, is docs/content-guide.md;
+ * keep the two in step.
  *   title, subtitle               strings shown at the top of the drawer
  *   ctas[]                        { label, url, primary? } links in the top bar
  *   locations[]                   ordered list; each one is a place on the tour

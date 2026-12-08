@@ -34,19 +34,19 @@
           "id": "command-area",
           "title": "Command area",
           "panorama": "panoramas/bridge-command.jpg",
-          "alt": "The bridge seen from behind the tactical rail: the curved wooden rail and its consoles in front, the captain's chair and the conn and ops stations beyond it, and the main viewscreen full of stars ahead, under a ribbed, softly lit ceiling. Science and engineering consoles line the walls to either side."
+          "alt": "Placeholder drawing of the bridge: a large starfield screen labeled Main Viewscreen straight ahead, with colored console bars labeled Conn and Ops below it, a turbolift door and a ready room door to either side, and a red rail labeled Tactical behind you."
         },
         {
           "id": "ready-room",
           "title": "Captain's ready room",
           "panorama": "panoramas/bridge-ready-room.jpg",
-          "alt": "A rose-toned office with a curved black desk and white chairs in the center, a narrow starfield window behind the desk, an aquarium on a pedestal to its left, a gold starship model on a stand, and a couch under a framed painting of the ship to the right."
+          "alt": "Placeholder drawing of a brown office: a tall starfield window labeled Observation Window behind a desk, a bookshelf of colored books to the left, an aquarium with fish to the right, and a door back to the bridge."
         },
         {
           "id": "observation-lounge",
           "title": "Observation lounge",
           "panorama": "panoramas/bridge-observation-lounge.jpg",
-          "alt": "A long conference table with mauve chairs in front of a row of tall arched windows onto the stars, with wall displays at each end and a curved bulkhead with doors behind you."
+          "alt": "Placeholder drawing of a gray lounge: starfield windows labeled Aft Windows above a conference table, a briefing display to the left, ship models in display cases to the right, and a door back to the bridge."
         }
       ]
     },
@@ -66,13 +66,13 @@
           "id": "bar",
           "title": "The bar",
           "panorama": "panoramas/ten-forward-bar.jpg",
-          "alt": "The lounge seen across rows of low tables and black chairs, with the curved bar and its stools straight ahead and sloping windows onto the stars along both sides of the room."
+          "alt": "Placeholder drawing of a lounge labeled Ten Forward: a bar lined with colored bottles straight ahead, starfield windows on either side, and round tables on a brown floor."
         },
         {
           "id": "windows",
           "title": "Forward windows",
           "panorama": "panoramas/ten-forward-windows.jpg",
-          "alt": "Two tall, sloping windows onto a field of stars, with tables and chairs in front of them and the bar visible across the room behind you."
+          "alt": "Placeholder drawing of the same lounge turned toward a wide starfield window, with the bar to the left and round tables on a brown floor."
         }
       ]
     },
@@ -89,13 +89,13 @@
           "id": "warp-core",
           "title": "Warp core",
           "panorama": "panoramas/engineering-warp-core.jpg",
-          "alt": "A tall column of glowing blue segments rising through the room, wrapped in red-lit conduits, with consoles and a second-level walkway around it."
+          "alt": "Placeholder drawing of an engine room: a tall column of glowing blue segments labeled Warp Core straight ahead, a wall display with an outline of the ship to the right, and a round access hatch to the left."
         },
         {
           "id": "master-systems-display",
           "title": "Master systems display",
           "panorama": "panoramas/engineering-master-systems-display.jpg",
-          "alt": "A large wall display showing a lit cutaway of the whole ship above a row of consoles, with doors and more displays to either side and the warp core visible at the far end of the room."
+          "alt": "Placeholder drawing of the same engine room turned right, facing a wall display of the ship's outline labeled Master Systems Display, with the warp core to the left and a corridor door to the right."
         }
       ]
     },
@@ -112,7 +112,7 @@
           "id": "holodeck-3",
           "title": "Holodeck 3",
           "panorama": "panoramas/holodeck-3.jpg",
-          "alt": "A black room with a glowing yellow grid on every wall, the floor and the ceiling."
+          "alt": "Placeholder drawing of a black room with a yellow grid on every wall, the floor and the ceiling, and a doorway arch labeled Arch."
         }
       ]
     },
@@ -128,7 +128,7 @@
           "id": "transporter-room-3",
           "title": "Transporter Room 3",
           "panorama": "panoramas/transporter-room-3.jpg",
-          "alt": "A raised transporter platform with glowing pads under a ring of ceiling lights, a control console in front of it, and green paneled walls with a large system display to the right."
+          "alt": "Placeholder drawing of a gray room: a raised platform with six round lights labeled Transporter Pad straight ahead, round lights in the ceiling, a control console to one side, and a corridor door."
         }
       ]
     }

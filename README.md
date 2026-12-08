@@ -23,11 +23,9 @@ npm run deploy:local   # build + publish to http://localhost/wordpress/admission
 
 `deploy:local` expects the lamp-pod containers running and the admissions site pulled locally with `pull-subsite-to-local` from wp-management-scripts. Its first run uploads every file and creates the page. Later runs overwrite the same files in place.
 
-To change the placeholder panoramas, edit `tools/generate-panoramas.py` and run `npm run panoramas`. It needs a Python virtual environment: `python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt`.
-
 ## Editing the content
 
-All content lives in `content/tour.json`. The schema is documented at the top of `src/data.js`. `npm run build` checks the file and stops with a list of problems if anything's wrong: a missing `alt`, a duplicate `id`, or a panorama that isn't 2:1.
+All content lives in `content/tour.json`. **[docs/content-guide.md](docs/content-guide.md) documents every field**, along with what writers and photographers need to gather for each location and stop. Hand that guide to anyone collecting content. `npm run build` checks the file and stops with a list of problems if anything's wrong: a missing `alt`, a duplicate `id`, or a panorama that isn't 2:1.
 
 **Panoramas** are equirectangular JPEGs at a 2:1 ratio, the standard output of 360° cameras. Keep them **4096×2048 and under about 3 MB**. Many phones can't display anything wider in a 3D viewer, and every stop is a full download.
 
@@ -36,7 +34,7 @@ All content lives in `content/tour.json`. The schema is documented at the top of
 ## Publishing to the admissions site
 
 1. Run `npm run build`.
-2. Upload the panoramas to the media library. Copy `content/tour.json`, change each `panorama` to the uploaded file's URL, and upload the copy. Relative paths also work, if the panoramas end up in the same folder as `tour.json`.
+2. Upload the panoramas to the media library. Copy `content/tour.json`, change each `panorama` to the uploaded file's URL, and upload the copy. WordPress shrinks images wider than 2560 pixels and gives out a URL ending in `-scaled.jpg`. Drop `-scaled` from the URL so the tour gets the full-resolution original. Relative paths also work, if the panoramas end up in the same folder as `tour.json`.
 3. Upload `dist/virtual-tour.css` and `dist/virtual-tour.js`.
 4. Create a page with the **Full Screen (No Title)** template from the Admissions child theme. It keeps the site navigation and drops the page title, so the tour fills the screen. If the live theme doesn't have that template yet, use **Full Width**. In the **Text** tab, paste the markup from `dist/page-content.html` and set `data-tour` to the URL of `tour.json`.
 5. In the page's **Page Assets** box, choose the CSS and JS files.
