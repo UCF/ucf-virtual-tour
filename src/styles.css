@@ -51,7 +51,7 @@
   border-bottom: 1px solid var(--ucf-vt-rule);
 }
 .ucf-vt__drawer-head > div { flex: 1; }
-.ucf-vt__drawer-close { display: none; }
+.ucf-vt__drawer-close { line-height: 0; padding: 0.25rem; margin: -0.25rem -0.5rem 0 0; cursor: pointer; }
 
 .ucf-vt__locations {
   flex: 1;
@@ -137,7 +137,6 @@
   gap: 0.4rem;
 }
 .ucf-vt__icon { display: inline-flex; line-height: 0; }
-.ucf-vt__topbar .ucf-vt__menu-btn { display: none; }   /* phones only, below */
 
 /* Info card */
 .ucf-vt__info {
@@ -220,6 +219,20 @@
 .ucf-vt .psv-loader { color: var(--ucf-vt-gold); }
 .ucf-vt .psv-notification-content { border-radius: 0; font-family: inherit; }
 
+/* ── Larger screens: the drawer sits beside the stage and can be collapsed ── */
+@media (min-width: 861px) {
+  .ucf-vt__shell { transition: grid-template-columns 0.25s ease; }
+  .ucf-vt__drawer { overflow: hidden; transition: visibility 0s; }
+  /* Fixed-width contents, so text doesn't rewrap while the column animates. */
+  .ucf-vt__drawer > * { min-width: var(--ucf-vt-drawer); }
+  .ucf-vt:not(.is-drawer-open) .ucf-vt__shell { grid-template-columns: 0 1fr; }
+  .ucf-vt:not(.is-drawer-open) .ucf-vt__drawer {
+    visibility: hidden;                      /* out of the tab order once collapsed */
+    border-right-width: 0;
+    transition: visibility 0s 0.25s;         /* …but only after the slide finishes */
+  }
+}
+
 /* ── Phones and small tablets: the drawer slides in over the stage ─────── */
 @media (max-width: 860px) {
   .ucf-vt__shell { grid-template-columns: 1fr; }
@@ -234,10 +247,8 @@
     visibility: hidden;
   }
   .ucf-vt.is-drawer-open .ucf-vt__drawer { transform: none; visibility: visible; }
-  .ucf-vt__drawer-close { display: block; }
   .ucf-vt__scrim { position: absolute; inset: 0; z-index: 2; background: var(--ucf-vt-overlay); }
   .ucf-vt__scrim[hidden] { display: none; }
-  .ucf-vt__topbar .ucf-vt__menu-btn { display: inline-flex; }
   .ucf-vt__crumb { display: none; }
   .ucf-vt__ctas .btn-outline-inverse { display: none; }   /* keep only the primary CTA */
   .ucf-vt__info { left: 0.5rem; right: 0.5rem; width: auto; max-width: none; bottom: 4.75rem; max-height: 42%; }
@@ -247,7 +258,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ucf-vt__drawer { transition: none; }
+  .ucf-vt__shell, .ucf-vt__drawer,
+  .ucf-vt:not(.is-drawer-open) .ucf-vt__drawer { transition: none; }
 }
 
 /* Load failure message */

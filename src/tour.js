@@ -28,7 +28,10 @@ export class Tour {
     window.addEventListener('hashchange', () => this.fromHash());
     window.addEventListener('resize', () => this.fitHeight());
     document.addEventListener('fullscreenchange', () => this.onFullscreen());
-    this.mobile.addEventListener('change', () => this.setDrawer(false, { restoreFocus: false }));
+    // The drawer starts open beside the panorama on larger screens, and closed on phones,
+    // where it slides in over the panorama. Crossing the breakpoint resets it.
+    this.mobile.addEventListener('change', () => this.setDrawer(!this.mobile.matches, { moveFocus: false }));
+    this.setDrawer(!this.mobile.matches, { moveFocus: false });
 
     this.fitHeight();
     if (!this.fromHash()) this.render();
@@ -63,7 +66,7 @@ export class Tour {
       return { item, link, stopsList, stopLinks: stopLinks.map((li) => li.firstChild) };
     });
 
-    this.drawerClose = h('button', { type: 'button', class: 'close ucf-vt__drawer-close', 'aria-label': 'Close the list of locations', onclick: () => this.setDrawer(false) }, h('span', { 'aria-hidden': 'true' }, '×'));
+    this.drawerClose = h('button', { type: 'button', class: 'close ucf-vt__drawer-close', 'aria-label': 'Hide the list of locations', 'aria-controls': this.drawerId, onclick: () => this.setDrawer(false) }, icon('prev'));
     this.drawer = h('nav', { class: 'ucf-vt__drawer bg-faded', id: this.drawerId, 'aria-label': 'Tour locations' },
       h('div', { class: 'ucf-vt__drawer-head' },
         h('div', {},
@@ -77,7 +80,7 @@ export class Tour {
     this.viewerHelpId = nextId('viewer-help');
     this.viewerEl = h('div', { class: 'ucf-vt__viewer', tabindex: '0', role: 'region', 'aria-roledescription': '360° panorama', 'aria-describedby': this.viewerHelpId });
 
-    this.menuBtn = h('button', { type: 'button', class: 'btn btn-primary btn-sm ucf-vt__menu-btn', 'aria-controls': this.drawerId, 'aria-expanded': 'false', onclick: () => this.setDrawer(true) },
+    this.menuBtn = h('button', { type: 'button', class: 'btn btn-primary btn-sm ucf-vt__menu-btn', 'aria-controls': this.drawerId, 'aria-expanded': 'false', onclick: () => this.setDrawer(!this.drawerOpen) },
       icon('menu'), h('span', {}, 'Locations'));
     this.crumb = h('p', { class: 'ucf-vt__crumb' });
     const topbar = h('div', { class: 'ucf-vt__topbar' },
@@ -227,19 +230,29 @@ export class Tour {
   // -------------------------------------------------------------------------------------------
   // Drawer, info card, full screen
 
-  setDrawer(open, { restoreFocus = true } = {}) {
+  /**
+   * Opens or closes the drawer. On larger screens it sits beside the panorama and closing it
+   * gives the panorama the full width; on phones it covers the panorama like a dialog.
+   */
+  setDrawer(open, { moveFocus = true } = {}) {
+    const overlay = this.mobile.matches;
+    this.drawerOpen = open;
     this.root.classList.toggle('is-drawer-open', open);
     this.menuBtn.setAttribute('aria-expanded', String(open));
-    this.scrim.hidden = !open;
-    this.stage.inert = open && this.mobile.matches;
-    if (open) {
-      this.drawerClose.focus();
+    this.scrim.hidden = !(open && overlay);
+    this.stage.inert = open && overlay;
+
+    document.removeEventListener('keydown', this.escHandler);
+    if (open && overlay) {
       this.escHandler = (e) => { if (e.key === 'Escape') this.setDrawer(false); };
       document.addEventListener('keydown', this.escHandler);
-    } else {
-      document.removeEventListener('keydown', this.escHandler);
-      if (restoreFocus && this.mobile.matches) this.menuBtn.focus();
     }
+
+    if (!moveFocus) return;
+    // Opening moves focus into the drawer. Closing returns it to the Locations button, since
+    // whatever had focus inside the drawer is about to be hidden.
+    if (open) this.drawerClose.focus();
+    else this.menuBtn.focus();
   }
 
   toggleInfo() {

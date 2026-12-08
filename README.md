@@ -6,7 +6,7 @@ The current content is a stand-in: a tour of the Enterprise-D from *Star Trek: T
 
 ## How it works
 
-A tour is a list of **locations**. Each location has a title, a description and an optional YouTube video, plus one or more **stops**. A stop is a single 360° panorama inside that location. Visitors move through locations and stops from the drawer on the left (a slide-out menu on phones), the Next and Previous buttons, or the arrow keys.
+A tour is a list of **locations**. Each location has a title, a description and an optional YouTube video, plus one or more **stops**. A stop is a single 360° panorama inside that location. Visitors move through locations and stops from the drawer on the left, which visitors can hide to give the panorama the full width (on phones it slides in over the panorama), the Next and Previous buttons, or the arrow keys.
 
 Every stop has its own URL (`…/virtual-tour/#/main-bridge/ready-room`), so stops can be linked to directly and the back button works.
 
