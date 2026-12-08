@@ -6,7 +6,7 @@ You don't need to know how the tour is built to use this guide. It lists what to
 
 The tour is a list of **locations**, such as the Student Union, a residence hall or the library. A location is a place with a story. It gets a name, a short description and, if we have one, a YouTube video.
 
-Each location has one or more **stops**. A stop is a single 360° photo taken from one spot. The Student Union might have three stops: the main entrance, the food court and the Pegasus Ballroom. Visitors look around a stop by dragging, and they move between stops and locations with the Next and Previous buttons or the list on the left.
+Each location has one or more **stops**. A stop is a single 360° photo taken from one spot. The Student Union might have three stops: the main entrance, the food court and the Pegasus Ballroom. Visitors look around a stop by dragging, with the arrow keys or with the Look around buttons, and they move between stops and locations with the Next and Previous buttons or the list on the left.
 
 The name, description and video belong to the location, not to the stop. Visitors read about the Student Union once, then look around each of its stops. Every stop does get its own short name and its own description of the photo (more on that below).
 
@@ -16,14 +16,16 @@ Locations appear in the order we list them, and so do the stops within a locatio
 
 - **A name.** This appears in the location list, as the heading of the description and in the bar along the top of the screen. Aim for 30 characters or fewer, so it fits on one line on a phone. "Student Union" works. "The John T. Washington Center" is about the limit.
 - **A description.** One or two short paragraphs, roughly 50 to 120 words in all. Plain text only: no links, bold or bullet points. On a phone the description card shows only the first few lines before it scrolls, so **put the most important sentence first**.
-- **A video (optional).** One YouTube video per location. It should be public or unlisted (not private), with embedding allowed, and ideally on a UCF channel. Send us the link and the title you want shown. If no title is given, the tour uses the location's name.
+- **A video (optional).** One YouTube video per location. It should be public or unlisted (not private), with embedding allowed, and ideally on a UCF channel. Send us the link and the title you want shown. If no title is given, the tour uses the location's name. Every video also needs the two things below. Without them it can't go in the tour, because accessibility law requires them.
+  - **Accurate captions on YouTube.** Upload a reviewed caption file, or correct YouTube's automatic captions line by line. Automatic captions alone don't meet the requirement.
+  - **A transcript, or an audio-described version.** If anything important is only shown, not said (a building's name on screen, a speaker's name, what a room looks like), a visitor who is blind misses it. The simplest fix is a written transcript that includes those visual details along with what's said, in plain paragraphs. It appears under the video in the tour and in the text version.
 - **At least one stop**, as described in the next section.
 
 ## What we need for each stop
 
 - **A name.** A few words that set this stop apart from the others in the same location, such as "Main entrance" or "Food court". Keep it under 30 characters.
 - **The 360° photo**, as described under [Photo requirements](#photo-requirements).
-- **A description of the photo.** One or two sentences, roughly 150 to 300 characters, describing what a visitor sees. This isn't a caption. Screen readers read it aloud to visitors who are blind or have low vision, and it appears in the tour's text version. Start with what's straight ahead, then what's to the sides and behind. Name what makes the place recognizable. Don't start with "A photo of" or "360° view of".
+- **A description of the photo.** One or two sentences, roughly 150 to 300 characters, describing what a visitor sees. This isn't a caption. Screen readers read it aloud to visitors who are blind or have low vision, and anyone can open it under "Describe this view" in the info card. It also appears in the tour's text version. Start with what's straight ahead, then what's to the sides and behind. Name what makes the place recognizable. Don't start with "A photo of" or "360° view of".
 
   > The food court seen from the main stairs: a ring of restaurant counters straight ahead, long tables filled with students in the center, and tall windows letting in daylight to the right.
 
@@ -58,6 +60,7 @@ A shared folder with one document of text and the photos beside it is enough. Fo
 Location name:
 Description:
 Video link and title (optional):
+Video transcript (required with a video):
 
   Stop name:
   Photo file:
@@ -96,7 +99,7 @@ This section is for developers entering content into `content/tour.json`. Run `n
 | `id` | string | yes | Lowercase slug (`student-union`). Unique across the tour. It appears in the URL, so don't change it after launch: links to the old one will break. |
 | `title` | string | yes | |
 | `description` | string or array of strings | no | One string per paragraph. Plain text; HTML is shown as literal text. |
-| `video` | object or `null` | no | `{ "youtubeId": "…", "title": "…" }`. `youtubeId` is the 11-character ID from the video's URL (`youtube.com/watch?v=`**`bjSR86QvZIw`**). `title` defaults to the location title. |
+| `video` | object or `null` | no | `{ "youtubeId": "…", "title": "…", "transcript": […] }`. `youtubeId` is the 11-character ID from the video's URL (`youtube.com/watch?v=`**`bjSR86QvZIw`**). `title` defaults to the location title. `transcript` is a string or an array of paragraphs, plain text. The validator warns about any video without one. |
 | `stops` | array of stop | yes | At least one. Order is tour order. |
 
 ### Stop
@@ -139,7 +142,11 @@ In a 4096 × 2048 photo, a front desk at x = 3072 gives a yaw of 90, a quarter t
         "First paragraph.",
         "Second paragraph."
       ],
-      "video": { "youtubeId": "AAAAAAAAAAA", "title": "Inside the Student Union" },
+      "video": {
+        "youtubeId": "AAAAAAAAAAA",
+        "title": "Inside the Student Union",
+        "transcript": ["[A student walks through the main entrance.] Narrator: Welcome to the Student Union…"]
+      },
       "stops": [
         {
           "id": "food-court",

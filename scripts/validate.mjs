@@ -56,8 +56,14 @@ for (const loc of tour.locations) {
   }
 }
 
+// Not errors, but each one is an accessibility gap to close before launch (WCAG 1.2.5).
+const warnings = tour.locations
+  .filter((loc) => loc.video && !loc.video.transcript.length)
+  .map((loc) => `${loc.id}: the video has no transcript. Add one unless the video has an audio-described version.`);
+
 if (problems.length) {
   console.error(`${file}:\n- ${problems.join('\n- ')}`);
   process.exit(1);
 }
+if (warnings.length) console.warn(`Warnings:\n- ${warnings.join('\n- ')}`);
 console.log(`${file} is valid: ${tour.locations.length} locations, ${stops} stops.`);

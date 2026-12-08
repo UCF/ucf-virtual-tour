@@ -27,7 +27,22 @@
 .ucf-vt:fullscreen { height: 100vh; height: 100dvh; }
 
 .ucf-vt *, .ucf-vt *::before, .ucf-vt *::after { box-sizing: border-box; }
-.ucf-vt :focus-visible { outline: 3px solid var(--ucf-vt-gold); outline-offset: 2px; }
+
+/*
+ * Two-tone focus ring: a black inner ring that shows on light surfaces and a gold outer ring
+ * that shows on dark ones and on photos, so it clears 3:1 wherever it lands. The :is() list
+ * includes [tabindex] so the selector outranks Athena's a:not([disabled]):focus.
+ */
+.ucf-vt :is(a, button, summary, iframe, [tabindex]):focus-visible {
+  outline: 3px solid var(--ucf-vt-black);
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--ucf-vt-gold);
+}
+/* Inside the drawer the ring goes inside the link, because the scrolling list clips it. */
+.ucf-vt .ucf-vt__drawer :is(a, button, [tabindex]):focus-visible {
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 6px var(--ucf-vt-gold);
+}
 
 .ucf-vt__shell {
   display: grid;
@@ -51,7 +66,17 @@
   border-bottom: 1px solid var(--ucf-vt-rule);
 }
 .ucf-vt__drawer-head > div { flex: 1; }
-.ucf-vt__drawer-close { line-height: 0; padding: 0.25rem; margin: -0.25rem -0.5rem 0 0; cursor: pointer; }
+.ucf-vt__drawer-close { line-height: 0; padding: 0; margin: -0.6rem -0.75rem 0 0; cursor: pointer; }
+/* Athena's close button is a 20px glyph at half opacity; give it a 44px target and full ink. */
+.ucf-vt .close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  opacity: 0.85;
+}
+.ucf-vt .close:hover { opacity: 1; }
 
 .ucf-vt__locations {
   flex: 1;
@@ -73,7 +98,10 @@
 }
 .ucf-vt__location-link:hover,
 .ucf-vt__location-link:focus { color: inherit; text-decoration: underline; }
-.ucf-vt__location.is-current > .ucf-vt__location-link { border-left-color: var(--ucf-vt-gold); }
+/* The current location gets a black bar and a white background: gold on the light gray
+   drawer is only 1.4:1, too faint to be the one cue for where you are. */
+.ucf-vt__location.is-current { background: #fff; }
+.ucf-vt__location.is-current > .ucf-vt__location-link { border-left-color: var(--ucf-vt-black); }
 .ucf-vt__location-num { flex: none; width: 1.25rem; font-variant-numeric: tabular-nums; color: #636c72; }
 .ucf-vt__location-name { flex: 1; }
 .ucf-vt__location-count { flex: none; font-size: 0.75rem; font-weight: 400; color: #636c72; }
@@ -96,13 +124,50 @@
   width: 0.45rem;
   height: 0.45rem;
   margin-top: -0.225rem;
-  background: var(--ucf-vt-gold);
+  background: var(--ucf-vt-black);
 }
 
 /* ── Stage ──────────────────────────────────────────────────────────────── */
 .ucf-vt__stage { position: relative; min-width: 0; overflow: hidden; }
-.ucf-vt__viewer { position: absolute; inset: 0; }
-.ucf-vt__viewer:focus-visible { outline-offset: -4px; }
+.ucf-vt__viewer { position: absolute; inset: 0; z-index: 0; }
+/* The stage clips anything outside the panorama, so its focus ring is drawn inside it, over the canvas. */
+.ucf-vt .ucf-vt__viewer:focus-visible { outline: none; box-shadow: none; }
+.ucf-vt__viewer:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  border: 3px solid var(--ucf-vt-gold);
+  box-shadow: inset 0 0 0 3px var(--ucf-vt-black);
+}
+
+/* Hidden until the panorama has keyboard focus; screen readers get it as the panorama's description. */
+.ucf-vt__viewer-help {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.ucf-vt__viewer:focus-visible ~ .ucf-vt__viewer-help {
+  top: 4.75rem;
+  left: 1rem;
+  z-index: 2;
+  width: max-content;
+  max-width: min(20rem, calc(100% - 2rem));
+  height: auto;
+  padding: 0.5rem 0.75rem;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  background: var(--ucf-vt-overlay);
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+}
 
 /* Shade the top and bottom of the panorama so the overlays stay legible on any photo. */
 .ucf-vt__stage::after {
@@ -115,6 +180,7 @@
               linear-gradient(to top, rgba(0, 0, 0, 0.45) 0, rgba(0, 0, 0, 0) 6rem);
 }
 
+/* The top bar comes first in the source, for tab order, and is positioned over the stage. */
 .ucf-vt__topbar {
   position: absolute;
   top: 0;
@@ -128,8 +194,11 @@
   pointer-events: none;
 }
 .ucf-vt__topbar > * { pointer-events: auto; }
-.ucf-vt__crumb { margin: 0; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
+/* Text over the photo sits on a solid backing so it stays legible on a bright sky or ceiling. */
+.ucf-vt__crumb { margin: 0; padding: 0.3rem 0.65rem; background: var(--ucf-vt-overlay); color: #fff; }
 .ucf-vt__ctas { display: flex; gap: 0.5rem; margin: 0 0 0 auto; padding: 0; list-style: none; }
+.ucf-vt__ctas .btn-outline-inverse { background-color: var(--ucf-vt-overlay); }
+.ucf-vt__ctas .btn-outline-inverse:hover { background-color: #fff; color: var(--ucf-vt-black); }
 
 .ucf-vt__menu-btn, .ucf-vt__info-actions .btn, .ucf-vt__ctl {
   display: inline-flex;
@@ -147,14 +216,21 @@
   width: 23rem;
   max-width: calc(100% - 2rem);
   max-height: calc(100% - 10rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 .ucf-vt__info[hidden] { display: none; }
-/* The title and buttons stay put; only a long description scrolls. */
-.ucf-vt__info > .card-block { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-.ucf-vt__info-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+/* The whole card scrolls, never a box inside it, so nothing shrinks away when the screen is
+   short or zoomed, and the card itself takes focus when it scrolls (see Tour#syncInfoScroll). */
+.ucf-vt__info > .card-block { flex: none; }
+.ucf-vt__info-title:focus { outline: none; }
+.ucf-vt__info-title:focus-visible { outline: 3px solid var(--ucf-vt-black); outline-offset: 2px; box-shadow: none; }
 .ucf-vt__info-body p:last-child { margin-bottom: 0; }
-.ucf-vt__info-actions { flex: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.ucf-vt__about { margin-top: 1rem; }
+.ucf-vt__about summary, .ucf-vt__transcript summary { cursor: pointer; font-weight: 700; }
+.ucf-vt__about-text { margin: 0.5rem 0 0; }
+.ucf-vt__info-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
 .ucf-vt__info-actions [hidden] { display: none; }
 
 /* Control bar */
@@ -176,13 +252,47 @@
   background: transparent;
   color: #fff;
   font: inherit;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
   cursor: pointer;
 }
-.ucf-vt__ctl:hover:not(:disabled) { color: var(--ucf-vt-gold); }
-.ucf-vt__ctl[aria-pressed='true'] { background: var(--ucf-vt-gold); color: var(--ucf-vt-black); }
-.ucf-vt__ctl:disabled { opacity: 0.4; cursor: default; }
+.ucf-vt__ctl:hover:not([aria-disabled='true']) { color: var(--ucf-vt-gold); }
+.ucf-vt__ctl:is([aria-pressed='true'], [aria-expanded='true']) { background: var(--ucf-vt-gold); color: var(--ucf-vt-black); }
+.ucf-vt__ctl[aria-disabled='true'] { opacity: 0.4; cursor: default; }
+
+/* Look-around pad: a d-pad and a zoom column, at the left, clear of the info card. */
+.ucf-vt__look {
+  position: absolute;
+  left: 1rem;
+  bottom: 5.5rem;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(3, 2.75rem) 2.75rem;
+  grid-template-rows: repeat(2, 2.75rem);
+  gap: 0.25rem;
+  padding: 0.3rem;
+}
+.ucf-vt__look[hidden] { display: none; }
+.ucf-vt__look-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.ucf-vt__look-btn:hover { color: var(--ucf-vt-gold); }
+.ucf-vt__look-btn--up { grid-area: 1 / 2; }
+.ucf-vt__look-btn--left { grid-area: 2 / 1; }
+.ucf-vt__look-btn--down { grid-area: 2 / 2; }
+.ucf-vt__look-btn--right { grid-area: 2 / 3; }
+.ucf-vt__look-btn--zoom-in { grid-area: 1 / 4; }
+.ucf-vt__look-btn--zoom-out { grid-area: 2 / 4; }
+.ucf-vt__look-btn--zoom-in, .ucf-vt__look-btn--zoom-out { border-left: 1px solid rgba(255, 255, 255, 0.3); }
 
 /* ── Dialogs ────────────────────────────────────────────────────────────── */
 .ucf-vt__dialog {
@@ -214,6 +324,8 @@
 .ucf-vt__text-loc + .ucf-vt__text-loc { border-top: 1px solid var(--ucf-vt-rule); margin-top: 1rem; }
 .ucf-vt__text-stops li { margin: 0 0 1rem; }
 .ucf-vt__text-stops p { margin-bottom: 0.25rem; }
+.ucf-vt__transcript { margin: 1rem 0; }
+.ucf-vt__transcript p { margin: 0.5rem 0 0; }
 
 /* Photo Sphere Viewer's loader and notices, in site colors */
 .ucf-vt .psv-loader { color: var(--ucf-vt-gold); }
@@ -222,6 +334,8 @@
 /* ── Larger screens: the drawer sits beside the stage and can be collapsed ── */
 @media (min-width: 861px) {
   .ucf-vt__shell { transition: grid-template-columns 0.25s ease; }
+  .ucf-vt__topbar { transition: left 0.25s ease; }
+  .ucf-vt.is-drawer-open .ucf-vt__topbar { left: var(--ucf-vt-drawer); }
   .ucf-vt__drawer { overflow: hidden; transition: visibility 0s; }
   /* Fixed-width contents, so text doesn't rewrap while the column animates. */
   .ucf-vt__drawer > * { min-width: var(--ucf-vt-drawer); }
@@ -251,14 +365,16 @@
   .ucf-vt__scrim[hidden] { display: none; }
   .ucf-vt__crumb { display: none; }
   .ucf-vt__ctas .btn-outline-inverse { display: none; }   /* keep only the primary CTA */
-  .ucf-vt__info { left: 0.5rem; right: 0.5rem; width: auto; max-width: none; bottom: 4.75rem; max-height: 42%; }
+  .ucf-vt__info { left: 0.5rem; right: 0.5rem; width: auto; max-width: none; bottom: 5.5rem; max-height: 42%; }
   .ucf-vt__info > .card-block { padding: 1rem; }
-  .ucf-vt__ctl { min-width: 3rem; }
-  .ucf-vt__ctl span:not(.ucf-vt__icon) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* The bar spans the width so every button keeps its visible label. */
+  .ucf-vt__controls { left: 0.5rem; right: 0.5rem; bottom: 0.5rem; transform: none; }
+  .ucf-vt__ctl { flex: 1 1 0; min-width: 0; padding: 0.4rem 0.15rem; font-size: 0.75rem; white-space: normal; }
+  .ucf-vt__look { left: 0.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ucf-vt__shell, .ucf-vt__drawer,
+  .ucf-vt__shell, .ucf-vt__drawer, .ucf-vt__topbar,
   .ucf-vt:not(.is-drawer-open) .ucf-vt__drawer { transition: none; }
 }
 

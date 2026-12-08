@@ -10,7 +10,8 @@
  *     id                          lowercase slug, used in the URL (#/<location>/<stop>)
  *     title                       location name
  *     description                 string or array of paragraphs (plain text, no HTML)
- *     video                       { youtubeId, title } or null
+ *     video                       { youtubeId, title, transcript? } or null; transcript is a string
+ *                                 or array of paragraphs (plain text)
  *     stops[]                     one or more 360° panoramas inside the location
  *       id, title                 slug and name of the stop
  *       panorama                  image URL; relative paths resolve against tour.json's URL
@@ -29,6 +30,7 @@ export class TourDataError extends Error {
 }
 
 const text = (v) => (typeof v === 'string' ? v.trim() : '');
+const paragraphs = (v) => (Array.isArray(v) ? v : [v]).map(text).filter(Boolean);
 
 function isHttpUrl(value) {
   try {
@@ -64,14 +66,16 @@ export function normalizeTour(raw, baseUrl) {
     locationIds.add(loc?.id);
     need(text(loc?.title), `${where}.title is required`);
 
-    const description = (Array.isArray(loc?.description) ? loc.description : [loc?.description])
-      .map(text)
-      .filter(Boolean);
+    const description = paragraphs(loc?.description);
 
     let video = null;
     if (loc?.video) {
       need(YOUTUBE_ID.test(loc.video.youtubeId ?? ''), `${where}.video.youtubeId must be an 11-character YouTube ID`);
-      video = { youtubeId: loc.video.youtubeId, title: text(loc.video.title) || text(loc?.title) };
+      video = {
+        youtubeId: loc.video.youtubeId,
+        title: text(loc.video.title) || text(loc?.title),
+        transcript: paragraphs(loc.video.transcript),
+      };
     }
 
     need(Array.isArray(loc?.stops) && loc.stops.length > 0, `${where}.stops must be a non-empty array`);

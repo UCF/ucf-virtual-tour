@@ -20,6 +20,7 @@ export class Tour {
     this.loc = 0;
     this.stop = 0;
     this.mobile = window.matchMedia(MOBILE);
+    this.pageTitle = document.title;
 
     root.classList.add('ucf-vt');
     root.replaceChildren(this.build());
@@ -32,6 +33,9 @@ export class Tour {
     // where it slides in over the panorama. Crossing the breakpoint resets it.
     this.mobile.addEventListener('change', () => this.setDrawer(!this.mobile.matches, { moveFocus: false }));
     this.setDrawer(!this.mobile.matches, { moveFocus: false });
+    // A description longer than the card scrolls, and the card then takes focus so keyboard
+    // users can scroll it too.
+    new ResizeObserver(() => this.syncInfoScroll()).observe(this.info);
 
     this.fitHeight();
     if (!this.fromHash()) this.render();
@@ -47,11 +51,24 @@ export class Tour {
 
   // -------------------------------------------------------------------------------------------
   // Building the DOM
+  //
+  // Source order is tab order: the top bar (Locations button, calls to action), then the
+  // drawer, the info card, the controls, and the panorama last. CSS places them visually.
 
   build() {
     const { title, subtitle, ctas } = this.data;
     this.drawerId = nextId('drawer');
     const infoTitleId = nextId('info-title');
+
+    // Top bar
+    this.menuBtn = h('button', { type: 'button', class: 'btn btn-primary btn-sm ucf-vt__menu-btn', 'aria-controls': this.drawerId, 'aria-expanded': 'false', onclick: () => this.setDrawer(!this.drawerOpen) },
+      icon('menu'), h('span', {}, 'Locations'));
+    this.crumb = h('p', { class: 'ucf-vt__crumb' });
+    this.topbar = h('div', { class: 'ucf-vt__topbar' },
+      this.menuBtn,
+      this.crumb,
+      ctas.length > 0 && h('ul', { class: 'ucf-vt__ctas' }, ctas.map((c) =>
+        h('li', {}, h('a', { class: `btn btn-sm ${c.primary ? 'btn-primary' : 'btn-outline-inverse'}`, href: c.url }, c.label)))));
 
     // Drawer
     this.locationEls = this.route.map((loc, i) => {
@@ -76,59 +93,71 @@ export class Tour {
       h('ol', { class: 'ucf-vt__locations' }, this.locationEls.map((l) => l.item)));
     this.scrim = h('div', { class: 'ucf-vt__scrim', hidden: true, onclick: () => this.setDrawer(false) });
 
-    // Stage
-    this.viewerHelpId = nextId('viewer-help');
-    this.viewerEl = h('div', { class: 'ucf-vt__viewer', tabindex: '0', role: 'region', 'aria-roledescription': '360° panorama', 'aria-describedby': this.viewerHelpId });
-
-    this.menuBtn = h('button', { type: 'button', class: 'btn btn-primary btn-sm ucf-vt__menu-btn', 'aria-controls': this.drawerId, 'aria-expanded': 'false', onclick: () => this.setDrawer(!this.drawerOpen) },
-      icon('menu'), h('span', {}, 'Locations'));
-    this.crumb = h('p', { class: 'ucf-vt__crumb' });
-    const topbar = h('div', { class: 'ucf-vt__topbar' },
-      this.menuBtn,
-      this.crumb,
-      ctas.length > 0 && h('ul', { class: 'ucf-vt__ctas' }, ctas.map((c) =>
-        h('li', {}, h('a', { class: `btn btn-sm ${c.primary ? 'btn-primary' : 'btn-outline-inverse'}`, href: c.url }, c.label)))));
-
+    // Info card. The whole card scrolls when the description is long.
     this.infoEyebrow = h('p', { class: 'ucf-vt__info-eyebrow small text-uppercase font-weight-bold letter-spacing-2 text-muted mb-2' });
-    this.infoTitle = h('h2', { class: 'ucf-vt__info-title h4 heading-underline', id: infoTitleId });
+    this.infoTitle = h('h2', { class: 'ucf-vt__info-title h4 heading-underline', id: infoTitleId, tabindex: '-1' });
     this.infoBody = h('div', { class: 'ucf-vt__info-body' });
+    this.aboutText = h('p', { class: 'ucf-vt__about-text' });
+    this.about = h('details', { class: 'ucf-vt__about' }, h('summary', {}, 'Describe this view'), this.aboutText);
     this.videoBtn = h('button', { type: 'button', class: 'btn btn-primary btn-sm', onclick: () => this.openVideo() }, icon('play'), h('span', {}, 'Watch the video'));
     this.nextBtn = h('button', { type: 'button', class: 'btn btn-outline-secondary btn-sm ucf-vt__next', onclick: () => this.step(1) });
     this.info = h('section', { class: 'ucf-vt__info card', 'aria-labelledby': infoTitleId },
       h('div', { class: 'card-block' },
-        this.infoEyebrow, this.infoTitle, this.infoBody,
+        this.infoEyebrow, this.infoTitle, this.infoBody, this.about,
         h('div', { class: 'ucf-vt__info-actions' }, this.videoBtn, this.nextBtn)));
 
+    // Control bar. Unavailable buttons use aria-disabled, not disabled, so a button that
+    // becomes unavailable while it has focus keeps it.
+    const lookId = nextId('look');
     this.prevCtl = h('button', { type: 'button', class: 'ucf-vt__ctl', onclick: () => this.step(-1) }, icon('prev'), h('span', {}, 'Previous'));
     this.infoCtl = h('button', { type: 'button', class: 'ucf-vt__ctl', 'aria-pressed': 'true', onclick: () => this.toggleInfo() }, icon('info'), h('span', {}, 'Info'));
     const textCtl = h('button', { type: 'button', class: 'ucf-vt__ctl', onclick: () => this.openText() }, icon('text'), h('span', {}, 'Text version'));
+    this.lookCtl = h('button', { type: 'button', class: 'ucf-vt__ctl', 'aria-expanded': 'false', 'aria-controls': lookId, onclick: () => this.setLook(!this.lookOpen) }, icon('move'), h('span', {}, 'Look around'));
     this.fullCtl = document.fullscreenEnabled
       ? h('button', { type: 'button', class: 'ucf-vt__ctl', 'aria-pressed': 'false', onclick: () => this.toggleFullscreen() }, icon('expand'), h('span', {}, 'Full screen'))
       : null;
     this.nextCtl = h('button', { type: 'button', class: 'ucf-vt__ctl', onclick: () => this.step(1) }, icon('next'), h('span', {}, 'Next'));
     const controls = h('div', { class: 'ucf-vt__controls bg-inverse', role: 'group', 'aria-label': 'Tour controls' },
-      this.prevCtl, this.infoCtl, textCtl, this.fullCtl, this.nextCtl);
+      this.prevCtl, this.infoCtl, textCtl, this.lookCtl, this.fullCtl, this.nextCtl);
+
+    // Look-around pad: one-click alternatives to dragging and pinching.
+    const lookBtn = (name, label, cls, action) =>
+      h('button', { type: 'button', class: `ucf-vt__look-btn ucf-vt__look-btn--${cls}`, 'aria-label': label, title: label, onclick: action }, icon(name));
+    this.lookPanel = h('div', { class: 'ucf-vt__look bg-inverse', id: lookId, role: 'group', 'aria-label': 'Look around', hidden: true,
+      onkeydown: (e) => { if (e.key === 'Escape') { this.setLook(false); this.lookCtl.focus(); } } },
+      lookBtn('up', 'Look up', 'up', () => this.panorama.lookStep(0, 1)),
+      lookBtn('prev', 'Look left', 'left', () => this.panorama.lookStep(-1, 0)),
+      lookBtn('down', 'Look down', 'down', () => this.panorama.lookStep(0, -1)),
+      lookBtn('next', 'Look right', 'right', () => this.panorama.lookStep(1, 0)),
+      lookBtn('plus', 'Zoom in', 'zoom-in', () => this.panorama.zoom(1)),
+      lookBtn('minus', 'Zoom out', 'zoom-out', () => this.panorama.zoom(-1)));
+
+    // Panorama. Its name is short; what the photo shows is its description.
+    const helpId = nextId('viewer-help');
+    const altId = nextId('viewer-alt');
+    this.viewerAlt = h('p', { class: 'sr-only', id: altId });
+    this.viewerEl = h('div', { class: 'ucf-vt__viewer', tabindex: '0', role: 'region', 'aria-roledescription': '360° panorama', 'aria-describedby': `${altId} ${helpId}` });
+    // Visible while the panorama has keyboard focus, so sighted keyboard users learn the keys.
+    const help = h('p', { class: 'ucf-vt__viewer-help', id: helpId }, 'Drag, or use the arrow keys, to look around. Plus and minus zoom.');
 
     this.live = h('p', { class: 'sr-only', 'aria-live': 'polite' });
 
-    this.videoDialog = this.buildDialog('video');
-    this.textDialog = this.buildDialog('text');
+    this.videoDialog = this.buildDialog('video', 'Close the video');
+    this.textDialog = this.buildDialog('text', 'Close the text version');
 
     this.stage = h('div', { class: 'ucf-vt__stage' },
-      this.viewerEl,
-      h('p', { class: 'sr-only', id: this.viewerHelpId }, 'Drag, or use the arrow keys, to look around. Plus and minus zoom.'),
-      topbar, this.info, controls, this.live);
+      this.info, controls, this.lookPanel, this.viewerEl, help, this.viewerAlt, this.live);
 
-    return h('div', { class: 'ucf-vt__shell' }, this.drawer, this.scrim, this.stage, this.videoDialog.el, this.textDialog.el);
+    return h('div', { class: 'ucf-vt__shell' }, this.topbar, this.drawer, this.scrim, this.stage, this.videoDialog.el, this.textDialog.el);
   }
 
-  buildDialog(kind) {
+  buildDialog(kind, closeLabel) {
     const titleId = nextId(`${kind}-title`);
     const title = h('h2', { class: 'ucf-vt__dialog-title h4 heading-underline', id: titleId });
     const body = h('div', { class: 'ucf-vt__dialog-body' });
     const el = h('dialog', { class: `ucf-vt__dialog ucf-vt__dialog--${kind}`, 'aria-labelledby': titleId },
       h('div', { class: 'ucf-vt__dialog-head' }, title,
-        h('button', { type: 'button', class: 'close', 'aria-label': 'Close', onclick: () => el.close() }, h('span', { 'aria-hidden': 'true' }, '×'))),
+        h('button', { type: 'button', class: 'close', 'aria-label': closeLabel, onclick: () => el.close() }, h('span', { 'aria-hidden': 'true' }, '×'))),
       body);
     // Clicking the backdrop (the dialog element itself, outside its content) closes it.
     el.addEventListener('click', (e) => { if (e.target === el) el.close(); });
@@ -180,6 +209,12 @@ export class Tour {
     if (this.mobile.matches) this.setDrawer(false);
   }
 
+  /** Moves focus to the current stop's heading, or to the panorama if the info card is hidden. */
+  focusCurrent() {
+    if (this.info.hidden) this.viewerEl.focus();
+    else this.infoTitle.focus();
+  }
+
   // -------------------------------------------------------------------------------------------
   // Rendering
 
@@ -192,8 +227,8 @@ export class Tour {
     this.locationEls.forEach((el, i) => {
       const here = i === this.loc;
       el.item.classList.toggle('is-current', here);
-      el.link.toggleAttribute('aria-current', here);
-      if (here) el.link.setAttribute('aria-current', 'true');
+      if (here) el.link.setAttribute('aria-current', 'location');
+      else el.link.removeAttribute('aria-current');
       el.stopsList.hidden = !here || loc.stops.length < 2;
       el.stopLinks.forEach((a, j) => {
         if (here && j === this.stop) a.setAttribute('aria-current', 'location');
@@ -207,28 +242,48 @@ export class Tour {
     this.infoEyebrow.hidden = count < 2;
     this.infoTitle.textContent = loc.title;
     this.infoBody.replaceChildren(...loc.description.map((p) => h('p', {}, p)));
+    this.aboutText.textContent = stop.alt;
     this.videoBtn.hidden = !loc.video;
 
     const next = this.neighbor(1);
     const prev = this.neighbor(-1);
+    // The card's Next button disappears on the last stop. If it had focus, keep focus in the
+    // card instead of letting it fall back to the top of the page.
+    const nextHadFocus = this.nextBtn.contains(document.activeElement);
     this.nextBtn.hidden = !next;
     if (next) {
       const sameLoc = next.loc === this.loc;
       const target = sameLoc ? this.route[next.loc].stops[next.stop].title : this.route[next.loc].title;
       this.nextBtn.replaceChildren(h('span', {}, `${sameLoc ? 'Next stop' : 'Next location'}: ${target}`), icon('next'));
+    } else if (nextHadFocus) {
+      this.focusCurrent();
     }
-    this.prevCtl.disabled = !prev;
-    this.nextCtl.disabled = !next;
+    setUnavailable(this.prevCtl, !prev);
+    setUnavailable(this.nextCtl, !next);
 
-    this.viewerEl.setAttribute('aria-label', `${loc.title}, ${stop.title}. ${stop.alt}`);
+    this.viewerEl.setAttribute('aria-label', count > 1 ? `${loc.title}, ${stop.title}` : loc.title);
+    this.viewerAlt.textContent = stop.alt;
     this.panorama.show(stop.panorama, { yaw: stop.yaw, pitch: stop.pitch });
 
+    document.title = `${count > 1 ? `${loc.title}: ${stop.title}` : loc.title} | ${this.pageTitle}`;
     this.live.textContent = `${loc.title}, ${stop.title}.${position ? ` ${position}.` : ''}`;
+    this.syncInfoScroll();
+    if (this.focusAfterRender) {
+      this.focusAfterRender = false;
+      this.focusCurrent();
+    }
     this.root.dispatchEvent(new CustomEvent('ucf-vt:navigate', { bubbles: true, detail: { location: loc.id, stop: stop.id } }));
   }
 
+  /** Makes the info card focusable only while it has something to scroll. */
+  syncInfoScroll() {
+    const scrolls = !this.info.hidden && this.info.scrollHeight > this.info.clientHeight + 1;
+    if (scrolls) this.info.setAttribute('tabindex', '0');
+    else this.info.removeAttribute('tabindex');
+  }
+
   // -------------------------------------------------------------------------------------------
-  // Drawer, info card, full screen
+  // Drawer, info card, look-around pad, full screen
 
   /**
    * Opens or closes the drawer. On larger screens it sits beside the panorama and closing it
@@ -241,6 +296,7 @@ export class Tour {
     this.menuBtn.setAttribute('aria-expanded', String(open));
     this.scrim.hidden = !(open && overlay);
     this.stage.inert = open && overlay;
+    this.topbar.inert = open && overlay;
 
     document.removeEventListener('keydown', this.escHandler);
     if (open && overlay) {
@@ -259,6 +315,13 @@ export class Tour {
     const show = this.info.hidden;
     this.info.hidden = !show;
     this.infoCtl.setAttribute('aria-pressed', String(show));
+    this.syncInfoScroll();
+  }
+
+  setLook(open) {
+    this.lookOpen = open;
+    this.lookPanel.hidden = !open;
+    this.lookCtl.setAttribute('aria-expanded', String(open));
   }
 
   toggleFullscreen() {
@@ -268,9 +331,10 @@ export class Tour {
 
   onFullscreen() {
     if (!this.fullCtl) return;
+    // The label stays "Full screen"; aria-pressed carries the state, and the icon follows it.
     const on = document.fullscreenElement === this.root;
     this.fullCtl.setAttribute('aria-pressed', String(on));
-    this.fullCtl.replaceChildren(icon(on ? 'collapse' : 'expand'), h('span', {}, on ? 'Exit full screen' : 'Full screen'));
+    this.fullCtl.firstChild.replaceWith(icon(on ? 'collapse' : 'expand'));
     requestAnimationFrame(() => this.panorama.resize());
   }
 
@@ -297,8 +361,9 @@ export class Tour {
     d.body.replaceChildren(
       h('div', { class: 'embed-responsive embed-responsive-16by9' },
         h('iframe', { class: 'embed-responsive-item', src, title: `Video: ${video.title}`, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' })),
+      transcript(video),
       h('p', { class: 'ucf-vt__video-link small mt-3 mb-0' },
-        h('a', { href: `https://www.youtube.com/watch?v=${encodeURIComponent(video.youtubeId)}`, target: '_blank', rel: 'noopener' },
+        h('a', { href: youtubeUrl(video), target: '_blank', rel: 'noopener' },
           `Watch "${video.title}" on YouTube`, icon('external'), h('span', { class: 'sr-only' }, ' (opens in a new tab)'))));
     this.openDialog(d);
     this.root.dispatchEvent(new CustomEvent('ucf-vt:video', { bubbles: true, detail: { location: this.location.id, youtubeId: video.youtubeId, title } }));
@@ -312,16 +377,44 @@ export class Tour {
       ...this.route.map((loc) => h('section', { class: 'ucf-vt__text-loc' },
         h('h3', { class: 'h5 heading-underline' }, loc.title),
         ...loc.description.map((p) => h('p', {}, p)),
-        loc.video && h('p', {}, h('a', { href: `https://www.youtube.com/watch?v=${encodeURIComponent(loc.video.youtubeId)}`, target: '_blank', rel: 'noopener' },
+        loc.video && h('p', {}, h('a', { href: youtubeUrl(loc.video), target: '_blank', rel: 'noopener' },
           `Video: ${loc.video.title}`, h('span', { class: 'sr-only' }, ' (opens YouTube in a new tab)'))),
+        loc.video && transcript(loc.video),
         h('ul', { class: 'ucf-vt__text-stops list-unstyled' }, loc.stops.map((stop) => h('li', {},
           h('h4', { class: 'h6 text-uppercase letter-spacing-2 mb-1' }, stop.title),
           h('p', {}, stop.alt),
-          h('a', { href: hashFor(loc, stop), onclick: () => d.el.close() }, `Go to ${stop.title}`)))))));
+          h('a', { href: hashFor(loc, stop), onclick: (e) => this.goFromText(e.currentTarget) }, `Go to ${stop.title}`)))))));
     this.openDialog(d);
+  }
+
+  /** A "Go to" link in the text version: close the dialog and land on the stop's heading. */
+  goFromText(link) {
+    this.returnFocus = null;
+    this.textDialog.el.close();
+    // Focus moves once the new stop has rendered. If it's the stop already showing, the
+    // hash won't change, so move it now.
+    if (link.getAttribute('href') === window.location.hash) this.focusCurrent();
+    else this.focusAfterRender = true;
   }
 }
 
 function hashFor(loc, stop) {
   return `#/${loc.id}/${stop.id}`;
+}
+
+function youtubeUrl(video) {
+  return `https://www.youtube.com/watch?v=${encodeURIComponent(video.youtubeId)}`;
+}
+
+function transcript(video) {
+  if (!video.transcript.length) return null;
+  return h('details', { class: 'ucf-vt__transcript' },
+    h('summary', {}, `Transcript: ${video.title}`),
+    ...video.transcript.map((p) => h('p', {}, p)));
+}
+
+/** Marks a button unavailable without taking it out of the focus order. */
+function setUnavailable(button, unavailable) {
+  if (unavailable) button.setAttribute('aria-disabled', 'true');
+  else button.removeAttribute('aria-disabled');
 }

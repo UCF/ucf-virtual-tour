@@ -6,7 +6,7 @@ The current content is a stand-in: a tour of the Enterprise-D from *Star Trek: T
 
 ## How it works
 
-A tour is a list of **locations**. Each location has a title, a description and an optional YouTube video, plus one or more **stops**. A stop is a single 360° panorama inside that location. Visitors move through locations and stops from the drawer on the left, which visitors can hide to give the panorama the full width (on phones it slides in over the panorama), the Next and Previous buttons, or the arrow keys.
+A tour is a list of **locations**. Each location has a title, a description and an optional YouTube video, plus one or more **stops**. A stop is a single 360° panorama inside that location. Visitors move through locations and stops from the drawer on the left, which visitors can hide to give the panorama the full width (on phones it slides in over the panorama), or with the Next and Previous buttons. They look around by dragging, with the arrow keys once the panorama has focus, or with the Look around buttons.
 
 Every stop has its own URL (`…/virtual-tour/#/main-bridge/ready-room`), so stops can be linked to directly and the back button works.
 
@@ -29,7 +29,7 @@ All content lives in `content/tour.json`. **[docs/content-guide.md](docs/content
 
 **Panoramas** are equirectangular JPEGs at a 2:1 ratio, the standard output of 360° cameras. Keep them **4096×2048 and under about 3 MB**. Many phones can't display anything wider in a 3D viewer, and every stop is a full download.
 
-**Every stop needs `alt` text** describing what the panorama shows. It becomes the panorama's screen reader label, and it appears in the tour's text version.
+**Every stop needs `alt` text** describing what the panorama shows. It becomes the panorama's screen reader description, and it appears under "Describe this view" in the info card and in the tour's text version.
 
 ## Publishing to the admissions site
 
