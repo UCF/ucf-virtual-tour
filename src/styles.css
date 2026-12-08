@@ -1,0 +1,255 @@
+/*
+ * Virtual tour styles.
+ *
+ * Typography, buttons, cards, headings and colors come from the site's own Athena
+ * classes in the markup (btn, card, heading-underline, font-condensed …), so the tour
+ * follows the site when its styles change. This file only handles layout, the overlays
+ * that sit on top of the panorama, and the few things Athena has no class for.
+ * Everything is scoped under .ucf-vt so nothing leaks into the rest of the page.
+ */
+@import '@photo-sphere-viewer/core/index.css';
+
+.ucf-vt {
+  /* Athena's values, used only where no Athena class applies. */
+  --ucf-vt-gold: #fc0;
+  --ucf-vt-black: #000;
+  --ucf-vt-rule: rgba(0, 0, 0, 0.125);
+  --ucf-vt-drawer: 18.5rem;
+  --ucf-vt-overlay: rgba(0, 0, 0, 0.78);
+
+  position: relative;
+  height: calc(100vh - var(--ucf-vt-top, 0px));
+  height: calc(100dvh - var(--ucf-vt-top, 0px));
+  min-height: 32rem;
+  background: var(--ucf-vt-black);
+  overflow: hidden;
+}
+.ucf-vt:fullscreen { height: 100vh; height: 100dvh; }
+
+.ucf-vt *, .ucf-vt *::before, .ucf-vt *::after { box-sizing: border-box; }
+.ucf-vt :focus-visible { outline: 3px solid var(--ucf-vt-gold); outline-offset: 2px; }
+
+.ucf-vt__shell {
+  display: grid;
+  grid-template-columns: var(--ucf-vt-drawer) 1fr;
+  height: 100%;
+}
+
+/* ── Drawer ─────────────────────────────────────────────────────────────── */
+.ucf-vt__drawer {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--ucf-vt-rule);
+  z-index: 3;
+}
+.ucf-vt__drawer-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1.25rem 1.25rem 1rem;
+  border-bottom: 1px solid var(--ucf-vt-rule);
+}
+.ucf-vt__drawer-head > div { flex: 1; }
+.ucf-vt__drawer-close { display: none; }
+
+.ucf-vt__locations {
+  flex: 1;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.5rem 0 1rem;
+  list-style: none;
+}
+.ucf-vt__location { border-bottom: 1px solid var(--ucf-vt-rule); }
+.ucf-vt__location-link {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  border-left: 4px solid transparent;
+}
+.ucf-vt__location-link:hover,
+.ucf-vt__location-link:focus { color: inherit; text-decoration: underline; }
+.ucf-vt__location.is-current > .ucf-vt__location-link { border-left-color: var(--ucf-vt-gold); }
+.ucf-vt__location-num { flex: none; width: 1.25rem; font-variant-numeric: tabular-nums; color: #636c72; }
+.ucf-vt__location-name { flex: 1; }
+.ucf-vt__location-count { flex: none; font-size: 0.75rem; font-weight: 400; color: #636c72; }
+
+.ucf-vt__stops { margin: 0; padding: 0 0 0.6rem; list-style: none; }
+.ucf-vt__stop-link {
+  display: block;
+  padding: 0.4rem 1.25rem 0.4rem 3.25rem;
+  color: inherit;
+  text-decoration: none;
+  position: relative;
+}
+.ucf-vt__stop-link:hover, .ucf-vt__stop-link:focus { color: inherit; text-decoration: underline; }
+.ucf-vt__stop-link[aria-current] { font-weight: 700; }
+.ucf-vt__stop-link[aria-current]::before {
+  content: '';
+  position: absolute;
+  left: 2.2rem;
+  top: 50%;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-top: -0.225rem;
+  background: var(--ucf-vt-gold);
+}
+
+/* ── Stage ──────────────────────────────────────────────────────────────── */
+.ucf-vt__stage { position: relative; min-width: 0; overflow: hidden; }
+.ucf-vt__viewer { position: absolute; inset: 0; }
+.ucf-vt__viewer:focus-visible { outline-offset: -4px; }
+
+/* Shade the top and bottom of the panorama so the overlays stay legible on any photo. */
+.ucf-vt__stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0, rgba(0, 0, 0, 0) 7rem),
+              linear-gradient(to top, rgba(0, 0, 0, 0.45) 0, rgba(0, 0, 0, 0) 6rem);
+}
+
+.ucf-vt__topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  pointer-events: none;
+}
+.ucf-vt__topbar > * { pointer-events: auto; }
+.ucf-vt__crumb { margin: 0; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
+.ucf-vt__ctas { display: flex; gap: 0.5rem; margin: 0 0 0 auto; padding: 0; list-style: none; }
+
+.ucf-vt__menu-btn, .ucf-vt__info-actions .btn, .ucf-vt__ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.ucf-vt__icon { display: inline-flex; line-height: 0; }
+.ucf-vt__topbar .ucf-vt__menu-btn { display: none; }   /* phones only, below */
+
+/* Info card */
+.ucf-vt__info {
+  position: absolute;
+  right: 1rem;
+  bottom: 5rem;
+  z-index: 2;
+  width: 23rem;
+  max-width: calc(100% - 2rem);
+  max-height: calc(100% - 10rem);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.ucf-vt__info[hidden] { display: none; }
+/* The title and buttons stay put; only a long description scrolls. */
+.ucf-vt__info > .card-block { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.ucf-vt__info-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.ucf-vt__info-body p:last-child { margin-bottom: 0; }
+.ucf-vt__info-actions { flex: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.ucf-vt__info-actions [hidden] { display: none; }
+
+/* Control bar */
+.ucf-vt__controls {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  z-index: 2;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.3rem;
+}
+.ucf-vt__ctl {
+  flex-direction: column;
+  min-width: 4.5rem;
+  padding: 0.4rem 0.6rem;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.ucf-vt__ctl:hover:not(:disabled) { color: var(--ucf-vt-gold); }
+.ucf-vt__ctl[aria-pressed='true'] { background: var(--ucf-vt-gold); color: var(--ucf-vt-black); }
+.ucf-vt__ctl:disabled { opacity: 0.4; cursor: default; }
+
+/* ── Dialogs ────────────────────────────────────────────────────────────── */
+.ucf-vt__dialog {
+  width: min(56rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  border: 0;
+  background: #fff;
+  color: #000;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+.ucf-vt__dialog--text { width: min(42rem, calc(100vw - 2rem)); }
+.ucf-vt__dialog::backdrop { background: var(--ucf-vt-overlay); }
+.ucf-vt__dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem 1.25rem 0;
+  background: #fff;
+}
+.ucf-vt__dialog-title { flex: 1; }
+.ucf-vt__dialog-body { padding: 0 1.25rem 1.25rem; }
+.ucf-vt__video-link a { display: inline-flex; align-items: center; gap: 0.3rem; }
+.ucf-vt__video-link .ucf-vt__icon svg { width: 0.9rem; height: 0.9rem; }
+.ucf-vt__text-loc { padding-top: 1rem; }
+.ucf-vt__text-loc + .ucf-vt__text-loc { border-top: 1px solid var(--ucf-vt-rule); margin-top: 1rem; }
+.ucf-vt__text-stops li { margin: 0 0 1rem; }
+.ucf-vt__text-stops p { margin-bottom: 0.25rem; }
+
+/* Photo Sphere Viewer's loader and notices, in site colors */
+.ucf-vt .psv-loader { color: var(--ucf-vt-gold); }
+.ucf-vt .psv-notification-content { border-radius: 0; font-family: inherit; }
+
+/* ── Phones and small tablets: the drawer slides in over the stage ─────── */
+@media (max-width: 860px) {
+  .ucf-vt__shell { grid-template-columns: 1fr; }
+  .ucf-vt__drawer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(var(--ucf-vt-drawer), 85%);
+    transform: translateX(-105%);
+    transition: transform 0.2s ease;
+    visibility: hidden;
+  }
+  .ucf-vt.is-drawer-open .ucf-vt__drawer { transform: none; visibility: visible; }
+  .ucf-vt__drawer-close { display: block; }
+  .ucf-vt__scrim { position: absolute; inset: 0; z-index: 2; background: var(--ucf-vt-overlay); }
+  .ucf-vt__scrim[hidden] { display: none; }
+  .ucf-vt__topbar .ucf-vt__menu-btn { display: inline-flex; }
+  .ucf-vt__crumb { display: none; }
+  .ucf-vt__ctas .btn-outline-inverse { display: none; }   /* keep only the primary CTA */
+  .ucf-vt__info { left: 0.5rem; right: 0.5rem; width: auto; max-width: none; bottom: 4.75rem; max-height: 42%; }
+  .ucf-vt__info > .card-block { padding: 1rem; }
+  .ucf-vt__ctl { min-width: 3rem; }
+  .ucf-vt__ctl span:not(.ucf-vt__icon) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ucf-vt__drawer { transition: none; }
+}
+
+/* Load failure message */
+.ucf-vt-error { padding: 2rem; background: #f7f7f7; }
+.ucf-vt-error pre { white-space: pre-wrap; font-size: 0.8rem; }

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Virtual tour — dev</title>
+  <!-- The site's own stylesheet, from the local WordPress, so the tour looks the way it will on the site. -->
+  <link rel="stylesheet" href="http://localhost/wordpress/wp-content/themes/UCF-WordPress-Theme/static/css/style.min.css">
+  <link rel="stylesheet" href="/dist/virtual-tour-styles.css">
+  <style>
+    .fake-header { height: 96px; background: #000; color: #fff; display: flex; align-items: center; padding: 0 1.5rem; }
+    .fake-footer { padding: 3rem 1.5rem; background: #000; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="fake-header">Site header stand-in</div>
+  <article>
+    <div class="ucf-virtual-tour" data-tour="/content/tour.json"></div>
+  </article>
+  <div class="fake-footer">Site footer stand-in</div>
+  <script src="/dist/virtual-tour.js"></script>
+</body>
+</html>

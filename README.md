@@ -1,0 +1,54 @@
+# UCF Virtual Tour
+
+A standalone 360° tour that runs on a single page of the undergraduate admissions site. It's not a theme or a plugin. It's one JavaScript file, one stylesheet and a `tour.json` content file, all uploaded to the media library. A Full Width page holds a single `<div>`, and the page gets the CSS and JS through the UCF Page Assets plugin. Developers edit the content in this repo; nobody edits it in wp-admin.
+
+The current content is a stand-in: a tour of the Enterprise-D from *Star Trek: The Next Generation*. It exercises everything the real tour needs. The descriptions were written from memory and the panoramas are generated placeholders, so **don't publish the example content to the real site**. Paramount owns Star Trek, and the content hasn't been checked.
+
+## How it works
+
+A tour is a list of **locations**. Each location has a title, a description and an optional YouTube video, plus one or more **stops**. A stop is a single 360° panorama inside that location. Visitors move through locations and stops from the drawer on the left (a slide-out menu on phones), the Next and Previous buttons, or the arrow keys.
+
+Every stop has its own URL (`…/virtual-tour/#/main-bridge/ready-room`), so stops can be linked to directly and the back button works.
+
+The look comes from the site itself. The markup uses Athena classes (`btn btn-primary`, `card`, `heading-underline`, `font-condensed`), so the tour changes along with the site's styles. `src/styles.css` covers only layout and the overlays on the panorama.
+
+## Working on it
+
+```sh
+npm install
+npm run dev            # http://localhost:8000/dev/, rebuilds on save; loads the site CSS from local WordPress
+npm run build          # validates content/tour.json, then writes dist/
+npm run deploy:local   # build + publish to http://localhost/wordpress/admissions/virtual-tour/
+```
+
+`deploy:local` expects the lamp-pod containers running and the admissions site pulled locally with `pull-subsite-to-local` from wp-management-scripts. Its first run uploads every file and creates the page. Later runs overwrite the same files in place.
+
+To change the placeholder panoramas, edit `tools/generate-panoramas.py` and run `npm run panoramas`. It needs a Python virtual environment: `python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt`.
+
+## Editing the content
+
+All content lives in `content/tour.json`. The schema is documented at the top of `src/data.js`. `npm run build` checks the file and stops with a list of problems if anything's wrong: a missing `alt`, a duplicate `id`, or a panorama that isn't 2:1.
+
+**Panoramas** are equirectangular JPEGs at a 2:1 ratio, the standard output of 360° cameras. Keep them **4096×2048 and under about 3 MB**. Many phones can't display anything wider in a 3D viewer, and every stop is a full download.
+
+**Every stop needs `alt` text** describing what the panorama shows. It becomes the panorama's screen reader label, and it appears in the tour's text version.
+
+## Publishing to the admissions site
+
+1. Run `npm run build`.
+2. Upload the panoramas to the media library. Copy `content/tour.json`, change each `panorama` to the uploaded file's URL, and upload the copy. Relative paths also work, if the panoramas end up in the same folder as `tour.json`.
+3. Upload `dist/virtual-tour.css` and `dist/virtual-tour.js`.
+4. Create a page with the **Full Width** template. In the **Text** tab, paste the markup from `dist/page-content.html` and set `data-tour` to the URL of `tour.json`.
+5. In the page's **Page Assets** box, choose the CSS and JS files.
+
+To publish a content change, upload the new `tour.json` and update the page's `data-tour` URL. You don't need a new build.
+
+## Built in, for later
+
+- **Audience personas:** `Tour#route` is the single place that decides location order. A persona feature can return a different route there. Per-audience notes would be an extra field on each location.
+- **Hotspots inside panoramas:** these would use Photo Sphere Viewer's markers plugin, with `{ yaw, pitch, label, target }` entries on each stop.
+- **Analytics:** the tour fires `ucf-vt:navigate` and `ucf-vt:video` events on its root element. A GA4 listener can be added later without changing the tour.
+
+## Size
+
+`virtual-tour.js` is about 640 KB, roughly 160 KB compressed in transit. Nearly all of that is three.js and Photo Sphere Viewer. Both are MIT-licensed, and their license notices are kept in the build.

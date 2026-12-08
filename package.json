@@ -1,0 +1,22 @@
+{
+  "name": "ucf-virtual-tour",
+  "version": "0.1.0",
+  "description": "Standalone 360° virtual tour for the UCF undergraduate admissions site",
+  "scripts": {
+    "build": "node scripts/validate.mjs && node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --serve",
+    "validate": "node scripts/validate.mjs",
+    "panoramas": ".venv/bin/python tools/generate-panoramas.py",
+    "deploy:local": "npm run build && node scripts/deploy-local.mjs"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@photo-sphere-viewer/core": "5.15.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "private": true,
+  "type": "module"
+}

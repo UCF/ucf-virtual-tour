@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "title": "Virtual Tour",
+  "subtitle": "USS Enterprise (NCC-1701-D)",
+  "ctas": [
+    { "label": "Request info", "url": "https://futureknight.apply.ucf.edu/register/InformationRequestForm" },
+    { "label": "Visit", "url": "https://www.ucf.edu/admissions/undergraduate/visit/" },
+    { "label": "Apply", "url": "https://www.ucf.edu/admissions/undergraduate/apply/", "primary": true }
+  ],
+  "locations": [
+    {
+      "id": "main-bridge",
+      "title": "Main Bridge",
+      "description": [
+        "The command center of the ship, on deck 1 at the top of the saucer section. The captain sits at the center of the room with the first officer and counselor on either side, facing the main viewscreen.",
+        "The conn and ops stations sit in front of the command area, and the curved tactical rail runs behind it. Doors on either side lead to the turbolifts, the captain's ready room and the observation lounge."
+      ],
+      "video": {
+        "youtubeId": "bjSR86QvZIw",
+        "title": "Moments Of Discovery: The Enterprise Bridge"
+      },
+      "stops": [
+        {
+          "id": "command-area",
+          "title": "Command area",
+          "panorama": "panoramas/bridge-command.jpg",
+          "alt": "A circular room with a large starfield viewscreen ahead, labeled conn and ops consoles beneath it, a red tactical rail behind, and doors to the turbolift and ready room on either side."
+        },
+        {
+          "id": "ready-room",
+          "title": "Captain's ready room",
+          "panorama": "panoramas/bridge-ready-room.jpg",
+          "alt": "A wood-toned office with a wide window onto the stars behind a desk, an aquarium with three fish on the right, a bookshelf on the left, and a door back to the bridge."
+        },
+        {
+          "id": "observation-lounge",
+          "title": "Observation lounge",
+          "panorama": "panoramas/bridge-observation-lounge.jpg",
+          "alt": "A conference room with a long table in front of slanted windows onto the stars, a wall of ship models on the right and a briefing display on the left."
+        }
+      ]
+    },
+    {
+      "id": "ten-forward",
+      "title": "Ten Forward",
+      "description": [
+        "The crew lounge on deck 10, at the forward edge of the saucer. It is the ship's social center: a long bar, scattered tables, and floor-to-ceiling windows that wrap around the front of the room.",
+        "Off-duty crew come here to eat, talk and watch the stars go by. It's the room most people remember from the ship."
+      ],
+      "video": {
+        "youtubeId": "oifkj9xw9pA",
+        "title": "In Praise of Ten-Forward: the open bar of the Enterprise-D"
+      },
+      "stops": [
+        {
+          "id": "bar",
+          "title": "The bar",
+          "panorama": "panoramas/ten-forward-bar.jpg",
+          "alt": "A long bar with colorful bottles on a shelf under a Ten Forward sign, with wide windows onto the stars to the left and right and round tables on the floor."
+        },
+        {
+          "id": "windows",
+          "title": "Forward windows",
+          "panorama": "panoramas/ten-forward-windows.jpg",
+          "alt": "A wall of slanted windows onto a field of stars, with the bar visible behind you and the corridor door to the side."
+        }
+      ]
+    },
+    {
+      "id": "main-engineering",
+      "title": "Main Engineering",
+      "description": [
+        "The heart of the ship's power, in the engineering hull. The warp core rises through the room from floor to ceiling, pulsing blue as it powers the ship's faster-than-light drive.",
+        "The master systems display shows a cutaway of the whole ship, and access hatches lead into the Jefferies tubes — the crawlways engineers use to reach systems all over the ship."
+      ],
+      "video": null,
+      "stops": [
+        {
+          "id": "warp-core",
+          "title": "Warp core",
+          "panorama": "panoramas/engineering-warp-core.jpg",
+          "alt": "A tall column of glowing blue segments rising from floor to ceiling, with a large ship schematic display on the right and a hatch to the Jefferies tube on the left."
+        },
+        {
+          "id": "jefferies-tube",
+          "title": "Jefferies tube",
+          "panorama": "panoramas/engineering-jefferies-tube.jpg",
+          "alt": "A narrow amber crawlway with ladder rungs along the walls and round hatches ahead and behind, labeled Junction 25 and Engineering."
+        }
+      ]
+    },
+    {
+      "id": "holodeck",
+      "title": "Holodeck",
+      "description": [
+        "An empty room that can become almost anywhere. With no program running, the holodeck is a black chamber covered in a yellow grid; the arch by the door is where you choose a program and end one.",
+        "Crew use the holodecks for training, exercise and recreation."
+      ],
+      "video": null,
+      "stops": [
+        {
+          "id": "holodeck-3",
+          "title": "Holodeck 3",
+          "panorama": "panoramas/holodeck-3.jpg",
+          "alt": "A black room with a glowing yellow grid on every wall, the floor and the ceiling, and a control arch behind you showing no program running."
+        }
+      ]
+    },
+    {
+      "id": "transporter-room",
+      "title": "Transporter Room",
+      "description": [
+        "Where crew and cargo are beamed to and from the ship. Travelers stand on the raised pad while an operator at the console behind them handles the transport."
+      ],
+      "video": null,
+      "stops": [
+        {
+          "id": "transporter-room-3",
+          "title": "Transporter Room 3",
+          "panorama": "panoramas/transporter-room-3.jpg",
+          "alt": "A raised transporter platform with six glowing circular pads ahead, matching lights in the ceiling, a control console behind you and a corridor door to the right."
+        }
+      ]
+    }
+  ]
+}
