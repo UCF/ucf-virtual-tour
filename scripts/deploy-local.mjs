@@ -78,7 +78,11 @@ if (!pageId || php(`echo get_post_type(${pageId});`) !== 'page') {
 // The version query string makes browsers fetch the fresh tour.json after each deploy.
 const markup = `<div class="ucf-virtual-tour" data-tour="${json.url}?v=${Date.now()}"></div>`;
 wp('post', 'update', String(pageId), `--post_content=${markup}`);
-wp('post', 'meta', 'update', String(pageId), '_wp_page_template', 'template-fullscreen.php');
+// Prefer the Admissions child theme's Full Screen (No Title) template; fall back to the
+// parent theme's Full Width template where the child theme doesn't have it yet.
+const template = php("echo isset(wp_get_theme()->get_page_templates()['template-fullscreen-app.php']) ? 'template-fullscreen-app.php' : 'template-fullscreen.php';");
+wp('post', 'meta', 'update', String(pageId), '_wp_page_template', template);
+console.log(`  page template: ${template}`);
 wp('post', 'meta', 'update', String(pageId), 'page_stylesheet', String(css.id));
 wp('post', 'meta', 'update', String(pageId), 'page_javascript', String(js.id));
 

@@ -1,6 +1,6 @@
 # UCF Virtual Tour
 
-A standalone 360° tour that runs on a single page of the undergraduate admissions site. It's not a theme or a plugin. It's one JavaScript file, one stylesheet and a `tour.json` content file, all uploaded to the media library. A Full Width page holds a single `<div>`, and the page gets the CSS and JS through the UCF Page Assets plugin. Developers edit the content in this repo; nobody edits it in wp-admin.
+A standalone 360° tour that runs on a single page of the undergraduate admissions site. It's not a theme or a plugin. It's one JavaScript file, one stylesheet and a `tour.json` content file, all uploaded to the media library. A page holds a single `<div>`, and the page gets the CSS and JS through the UCF Page Assets plugin. Developers edit the content in this repo; nobody edits it in wp-admin.
 
 The current content is a stand-in: a tour of the Enterprise-D from *Star Trek: The Next Generation*. It exercises everything the real tour needs. The descriptions were written from memory and the panoramas are generated placeholders, so **don't publish the example content to the real site**. Paramount owns Star Trek, and the content hasn't been checked.
 
@@ -38,7 +38,7 @@ All content lives in `content/tour.json`. The schema is documented at the top of
 1. Run `npm run build`.
 2. Upload the panoramas to the media library. Copy `content/tour.json`, change each `panorama` to the uploaded file's URL, and upload the copy. Relative paths also work, if the panoramas end up in the same folder as `tour.json`.
 3. Upload `dist/virtual-tour.css` and `dist/virtual-tour.js`.
-4. Create a page with the **Full Width** template. In the **Text** tab, paste the markup from `dist/page-content.html` and set `data-tour` to the URL of `tour.json`.
+4. Create a page with the **Full Screen (No Title)** template from the Admissions child theme. It keeps the site navigation and drops the page title, so the tour fills the screen. If the live theme doesn't have that template yet, use **Full Width**. In the **Text** tab, paste the markup from `dist/page-content.html` and set `data-tour` to the URL of `tour.json`.
 5. In the page's **Page Assets** box, choose the CSS and JS files.
 
 To publish a content change, upload the new `tour.json` and update the page's `data-tour` URL. You don't need a new build.
