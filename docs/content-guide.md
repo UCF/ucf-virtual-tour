@@ -29,6 +29,7 @@ Locations appear in the order we list them, and so do the stops within a locatio
 
   > The food court seen from the main stairs: a ring of restaurant counters straight ahead, long tables filled with students in the center, and tall windows letting in daylight to the right.
 
+- **Doorways to other stops (optional).** If another stop on the tour can be seen from this photo, such as a doorway into the next room, tell us what it is and which stop it leads to. Visitors can click it to go there.
 - **Which way it should face first (optional).** By default a stop opens facing the center of the photo. If something else should be in view when it loads, such as the front desk or the stage, tell us what it is. The developer will set the starting direction.
 
 ## Photo requirements
@@ -66,6 +67,7 @@ Video transcript (required with a video):
   Photo file:
   Photo description:
   Face first (optional):
+  Doorways to other stops (optional):
 
   (repeat for each stop)
 ```
@@ -111,6 +113,15 @@ This section is for developers entering content into `content/tour.json`. Run `n
 | `panorama` | string | yes | Path or URL of the image. Relative paths resolve against the URL `tour.json` was loaded from. In this repo that's `panoramas/<file>.jpg`. On the live site, use the media library URL of the original file. WordPress shrinks uploads wider than 2560 pixels and gives out the shrunken copy's URL, which ends in `-scaled.jpg`. Remove `-scaled` from the URL to serve the full 4096-pixel photo. |
 | `alt` | string | yes | The photo description. The build fails without it. |
 | `view` | object | no | `{ "yaw": 0, "pitch": 0 }`, the starting direction in degrees. Both default to `0`, the center of the image. |
+| `hotspots` | array of hotspot | no | Markers on the panorama that link to other stops. |
+
+### Hotspot
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `target` | string | yes | The stop to go to: `"ready-room"` for a stop in the same location, or `"ten-forward/bar"` for a stop in another location. The validator checks that it exists. |
+| `yaw`, `pitch` | number | yes | Where the marker sits, in degrees. Find them the same way as a starting direction (below). Aim a little above the middle of a doorway. |
+| `label` | string | no | The marker's text. Defaults to the target stop's name, or "Location: Stop" for a stop in another location. Screen readers hear "Go to" before it. |
 
 ### Setting a starting direction
 

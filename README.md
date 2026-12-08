@@ -8,6 +8,8 @@ The current content is a stand-in: a tour of the Enterprise-D from *Star Trek: T
 
 A tour is a list of **locations**. Each location has a title, a description and an optional YouTube video, plus one or more **stops**. A stop is a single 360° panorama inside that location. Visitors move through locations and stops from the drawer on the left, which visitors can hide to give the panorama the full width (on phones it slides in over the panorama), or with the Next and Previous buttons. They look around by dragging, with the arrow keys once the panorama has focus, or with the Look around buttons.
 
+A stop can also have **hotspots**: labeled markers pinned to spots in the panorama, such as a doorway, that go to another stop when clicked. They follow the view as visitors look around and appear only while their spot is on screen. The bridge's three stops in the example content show how they work.
+
 Every stop has its own URL (`…/virtual-tour/#/main-bridge/ready-room`), so stops can be linked to directly and the back button works.
 
 The look comes from the site itself. The markup uses Athena classes (`btn btn-primary`, `card`, `heading-underline`, `font-condensed`), so the tour changes along with the site's styles. `src/styles.css` covers only layout and the overlays on the panorama.
@@ -44,7 +46,6 @@ To publish a content change, upload the new `tour.json` and update the page's `d
 ## Built in, for later
 
 - **Audience personas:** `Tour#route` is the single place that decides location order. A persona feature can return a different route there. Per-audience notes would be an extra field on each location.
-- **Hotspots inside panoramas:** these would use Photo Sphere Viewer's markers plugin, with `{ yaw, pitch, label, target }` entries on each stop.
 - **Analytics:** the tour fires `ucf-vt:navigate` and `ucf-vt:video` events on its root element. A GA4 listener can be added later without changing the tour.
 
 ## Size

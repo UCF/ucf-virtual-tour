@@ -21,18 +21,24 @@ export class Tour {
     this.stop = 0;
     this.mobile = window.matchMedia(MOBILE);
     this.pageTitle = document.title;
+    // On phones the info card starts collapsed to its title, so the panorama stays in view.
+    this.infoCollapsed = true;
 
     root.classList.add('ucf-vt');
     root.replaceChildren(this.build());
-    this.panorama = new Panorama(this.viewerEl);
+    this.panorama = new Panorama(this.viewerEl, this.hotspotLayer);
 
     window.addEventListener('hashchange', () => this.fromHash());
     window.addEventListener('resize', () => this.fitHeight());
     document.addEventListener('fullscreenchange', () => this.onFullscreen());
     // The drawer starts open beside the panorama on larger screens, and closed on phones,
     // where it slides in over the panorama. Crossing the breakpoint resets it.
-    this.mobile.addEventListener('change', () => this.setDrawer(!this.mobile.matches, { moveFocus: false }));
+    this.mobile.addEventListener('change', () => {
+      this.setDrawer(!this.mobile.matches, { moveFocus: false });
+      this.applyInfoCollapse();
+    });
     this.setDrawer(!this.mobile.matches, { moveFocus: false });
+    this.applyInfoCollapse();
     // A description longer than the card scrolls, and the card then takes focus so keyboard
     // users can scroll it too.
     new ResizeObserver(() => this.syncInfoScroll()).observe(this.info);
@@ -93,7 +99,9 @@ export class Tour {
       h('ol', { class: 'ucf-vt__locations' }, this.locationEls.map((l) => l.item)));
     this.scrim = h('div', { class: 'ucf-vt__scrim', hidden: true, onclick: () => this.setDrawer(false) });
 
-    // Info card. The whole card scrolls when the description is long.
+    // Info card. The whole card scrolls when the description is long. On phones, everything
+    // below the title collapses behind the Details button.
+    const detailsId = nextId('info-details');
     this.infoEyebrow = h('p', { class: 'ucf-vt__info-eyebrow small text-uppercase font-weight-bold letter-spacing-2 text-muted mb-2' });
     this.infoTitle = h('h2', { class: 'ucf-vt__info-title h4 heading-underline', id: infoTitleId, tabindex: '-1' });
     this.infoBody = h('div', { class: 'ucf-vt__info-body' });
@@ -101,10 +109,15 @@ export class Tour {
     this.about = h('details', { class: 'ucf-vt__about' }, h('summary', {}, 'Describe this view'), this.aboutText);
     this.videoBtn = h('button', { type: 'button', class: 'btn btn-primary btn-sm', onclick: () => this.openVideo() }, icon('play'), h('span', {}, 'Watch the video'));
     this.nextBtn = h('button', { type: 'button', class: 'btn btn-outline-secondary btn-sm ucf-vt__next', onclick: () => this.step(1) });
+    this.infoToggle = h('button', { type: 'button', class: 'ucf-vt__info-toggle', 'aria-controls': detailsId, onclick: () => this.setInfoCollapsed(!this.infoCollapsed) },
+      h('span', {}, 'Details'), icon('down'));
+    this.infoDetails = h('div', { class: 'ucf-vt__info-details', id: detailsId },
+      this.infoBody, this.about,
+      h('div', { class: 'ucf-vt__info-actions' }, this.videoBtn, this.nextBtn));
     this.info = h('section', { class: 'ucf-vt__info card', 'aria-labelledby': infoTitleId },
       h('div', { class: 'card-block' },
-        this.infoEyebrow, this.infoTitle, this.infoBody, this.about,
-        h('div', { class: 'ucf-vt__info-actions' }, this.videoBtn, this.nextBtn)));
+        h('div', { class: 'ucf-vt__info-head' }, h('div', {}, this.infoEyebrow, this.infoTitle), this.infoToggle),
+        this.infoDetails));
 
     // Control bar. Unavailable buttons use aria-disabled, not disabled, so a button that
     // becomes unavailable while it has focus keeps it.
@@ -140,13 +153,16 @@ export class Tour {
     // Visible while the panorama has keyboard focus, so sighted keyboard users learn the keys.
     const help = h('p', { class: 'ucf-vt__viewer-help', id: helpId }, 'Drag, or use the arrow keys, to look around. Plus and minus zoom.');
 
+    // Hotspots: links placed over the panorama that go to other stops (see Panorama).
+    this.hotspotLayer = h('div', { class: 'ucf-vt__hotspots' });
+
     this.live = h('p', { class: 'sr-only', 'aria-live': 'polite' });
 
     this.videoDialog = this.buildDialog('video', 'Close the video');
     this.textDialog = this.buildDialog('text', 'Close the text version');
 
     this.stage = h('div', { class: 'ucf-vt__stage' },
-      this.info, controls, this.lookPanel, this.viewerEl, help, this.viewerAlt, this.live);
+      this.info, controls, this.lookPanel, this.viewerEl, this.hotspotLayer, help, this.viewerAlt, this.live);
 
     return h('div', { class: 'ucf-vt__shell' }, this.topbar, this.drawer, this.scrim, this.stage, this.videoDialog.el, this.textDialog.el);
   }
@@ -209,6 +225,14 @@ export class Tour {
     if (this.mobile.matches) this.setDrawer(false);
   }
 
+  /** Following a hotspot is like walking into the next stop, so focus lands on its panorama. */
+  hotspotLink(spot) {
+    return h('a', { class: 'ucf-vt__hotspot', href: `#/${spot.location}/${spot.stop}`, hidden: true,
+      onclick: () => { this.focusAfterRender = 'viewer'; } },
+      h('span', { class: 'ucf-vt__hotspot-dot', 'aria-hidden': 'true' }),
+      h('span', { class: 'ucf-vt__hotspot-label' }, h('span', { class: 'sr-only' }, 'Go to '), spot.label));
+  }
+
   /** Moves focus to the current stop's heading, or to the panorama if the info card is hidden. */
   focusCurrent() {
     if (this.info.hidden) this.viewerEl.focus();
@@ -263,14 +287,16 @@ export class Tour {
 
     this.viewerEl.setAttribute('aria-label', count > 1 ? `${loc.title}, ${stop.title}` : loc.title);
     this.viewerAlt.textContent = stop.alt;
-    this.panorama.show(stop.panorama, { yaw: stop.yaw, pitch: stop.pitch });
+    this.panorama.show(stop.panorama, { yaw: stop.yaw, pitch: stop.pitch },
+      stop.hotspots.map((spot) => ({ yaw: spot.yaw, pitch: spot.pitch, el: this.hotspotLink(spot) })));
 
     document.title = `${count > 1 ? `${loc.title}: ${stop.title}` : loc.title} | ${this.pageTitle}`;
     this.live.textContent = `${loc.title}, ${stop.title}.${position ? ` ${position}.` : ''}`;
     this.syncInfoScroll();
     if (this.focusAfterRender) {
-      this.focusAfterRender = false;
-      this.focusCurrent();
+      if (this.focusAfterRender === 'viewer') this.viewerEl.focus();
+      else this.focusCurrent();
+      this.focusAfterRender = null;
     }
     this.root.dispatchEvent(new CustomEvent('ucf-vt:navigate', { bubbles: true, detail: { location: loc.id, stop: stop.id } }));
   }
@@ -309,6 +335,22 @@ export class Tour {
     // whatever had focus inside the drawer is about to be hidden.
     if (open) this.drawerClose.focus();
     else this.menuBtn.focus();
+  }
+
+  setInfoCollapsed(collapsed) {
+    this.infoCollapsed = collapsed;
+    this.applyInfoCollapse();
+  }
+
+  /** The collapsed state only applies on phones; larger screens always show the details. */
+  applyInfoCollapse() {
+    const phone = this.mobile.matches;
+    const collapsed = phone && this.infoCollapsed;
+    this.infoToggle.hidden = !phone;
+    this.infoToggle.setAttribute('aria-expanded', String(!collapsed));
+    this.infoDetails.hidden = collapsed;
+    this.info.classList.toggle('is-collapsed', collapsed);
+    this.syncInfoScroll();
   }
 
   toggleInfo() {
@@ -394,7 +436,7 @@ export class Tour {
     // Focus moves once the new stop has rendered. If it's the stop already showing, the
     // hash won't change, so move it now.
     if (link.getAttribute('href') === window.location.hash) this.focusCurrent();
-    else this.focusAfterRender = true;
+    else this.focusAfterRender = 'heading';
   }
 }
 

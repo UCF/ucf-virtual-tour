@@ -34,19 +34,53 @@
           "id": "command-area",
           "title": "Command area",
           "panorama": "panoramas/bridge-command.jpg",
-          "alt": "Placeholder drawing of the bridge: a large starfield screen labeled Main Viewscreen straight ahead, with colored console bars labeled Conn and Ops below it, a turbolift door and a ready room door to either side, and a red rail labeled Tactical behind you."
+          "alt": "Placeholder drawing of the bridge: a large starfield screen labeled Main Viewscreen straight ahead, with colored console bars labeled Conn and Ops below it, a turbolift door and a ready room door to either side, and a red rail labeled Tactical behind you.",
+          "hotspots": [
+            {
+              "target": "ready-room",
+              "yaw": -45,
+              "pitch": -5
+            },
+            {
+              "target": "observation-lounge",
+              "yaw": 68,
+              "pitch": 0
+            },
+            {
+              "target": "ten-forward/bar",
+              "yaw": -100,
+              "pitch": -5,
+              "label": "Turbolift to Ten Forward"
+            }
+          ]
         },
         {
           "id": "ready-room",
           "title": "Captain's ready room",
           "panorama": "panoramas/bridge-ready-room.jpg",
-          "alt": "Placeholder drawing of a brown office: a tall starfield window labeled Observation Window behind a desk, a bookshelf of colored books to the left, an aquarium with fish to the right, and a door back to the bridge."
+          "alt": "Placeholder drawing of a brown office: a tall starfield window labeled Observation Window behind a desk, a bookshelf of colored books to the left, an aquarium with fish to the right, and a door back to the bridge.",
+          "hotspots": [
+            {
+              "target": "command-area",
+              "yaw": 180,
+              "pitch": -5,
+              "label": "Back to the bridge"
+            }
+          ]
         },
         {
           "id": "observation-lounge",
           "title": "Observation lounge",
           "panorama": "panoramas/bridge-observation-lounge.jpg",
-          "alt": "Placeholder drawing of a gray lounge: starfield windows labeled Aft Windows above a conference table, a briefing display to the left, ship models in display cases to the right, and a door back to the bridge."
+          "alt": "Placeholder drawing of a gray lounge: starfield windows labeled Aft Windows above a conference table, a briefing display to the left, ship models in display cases to the right, and a door back to the bridge.",
+          "hotspots": [
+            {
+              "target": "command-area",
+              "yaw": 180,
+              "pitch": -5,
+              "label": "Back to the bridge"
+            }
+          ]
         }
       ]
     },

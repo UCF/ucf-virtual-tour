@@ -17,6 +17,10 @@
  *       panorama                  image URL; relative paths resolve against tour.json's URL
  *       alt                       what the panorama shows, for screen readers and the text version
  *       view                      optional { yaw, pitch } starting direction in degrees
+ *       hotspots[]                optional markers on the panorama that link to other stops:
+ *         target                  "stop-id" in the same location, or "location-id/stop-id"
+ *         yaw, pitch              where the marker sits, in degrees (same scale as view)
+ *         label                   optional; defaults to the target stop's name
  */
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -104,11 +108,32 @@ export function normalizeTour(raw, baseUrl) {
         source: text(stop?.panorama),
         yaw: Number.isFinite(view.yaw) ? view.yaw : 0,
         pitch: Number.isFinite(view.pitch) ? view.pitch : 0,
+        hotspots: Array.isArray(stop?.hotspots) ? stop.hotspots : [],   // resolved below
       };
     });
 
     return { id: loc?.id, title: text(loc?.title), description, video, stops };
   });
+
+  // Hotspot targets can point anywhere in the tour, so they're resolved once every stop exists.
+  for (const loc of locations) {
+    for (const stop of loc.stops) {
+      stop.hotspots = stop.hotspots.map((spot, k) => {
+        const at = `${loc.id}/${stop.id} hotspots[${k}]`;
+        const target = text(spot?.target);
+        const [locId, stopId] = target.includes('/') ? target.split('/') : [loc.id, target];
+        const toLoc = locations.find((l) => l.id === locId);
+        const toStop = toLoc?.stops.find((s) => s.id === stopId);
+        need(toStop, `${at}.target "${target}" isn't a stop: use "stop-id" or "location-id/stop-id"`);
+        need(Number.isFinite(spot?.yaw) && Number.isFinite(spot?.pitch) && Math.abs(spot.pitch) <= 90,
+          `${at} needs a numeric yaw and a pitch between -90 and 90`);
+        if (!toStop) return null;
+        const label = text(spot.label)
+          || (toLoc === loc ? toStop.title : toLoc.stops.length > 1 ? `${toLoc.title}: ${toStop.title}` : toLoc.title);
+        return { location: toLoc.id, stop: toStop.id, yaw: spot.yaw, pitch: spot.pitch, label };
+      }).filter(Boolean);
+    }
+  }
 
   if (problems.length) throw new TourDataError(problems);
 
